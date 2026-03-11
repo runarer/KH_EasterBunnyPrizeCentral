@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/EasterBunnyPrizeCentralCore/EasterBunnyPrizeCentralCore.csproj" />
+    <Project Path="src/EasterBunnyPrizeCentralWebApi/EasterBunnyPrizeCentralWebApi.csproj" />
+  </Folder>
+  <Folder Name="/Tests/">
+    <Project Path="Tests/EasterBunnyPrizeCentralCore.Test/EasterBunnyPrizeCentralCore.Test.csproj" />
+    <Project Path="Tests/EasterBunnyPrizeCentralWebApi.Test/EasterBunnyPrizeCentralWebApi.Test.csproj" />
+  </Folder>
+</Solution>
