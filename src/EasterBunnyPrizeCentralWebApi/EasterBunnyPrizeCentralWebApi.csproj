@@ -15,4 +15,10 @@
     <ProjectReference Include="..\EasterBunnyPrizeCentralCore\EasterBunnyPrizeCentralCore.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Interface\" />
+    <Folder Include="Repository\" />
+    <Folder Include="Service\" />
+  </ItemGroup>
+
 </Project>
