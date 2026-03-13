@@ -1,0 +1,79 @@
+@HostAddress = http://localhost:5006/api
+
+### Add a participant
+POST {{HostAddress}}/participants
+
+{
+    "fullName" : "Kari Nordmann",
+    "age" : "12",
+    "city" : "Trondheim"
+}
+
+> {%
+  client.global.set("participan1tId", response.body.id);
+%}
+
+### Add another participant
+POST {{HostAddress}}/participants
+
+{
+    "fullName" : "Ola Nordmann",
+    "age" : "14",
+    "city" : "Trondheim"
+}
+
+> {%
+  client.global.set("participant2Id", response.body.id);
+%}
+
+
+### Add a prize
+POST {{HostAddress}}/prizes
+Content-Type: application/json
+
+{
+    "name" : "Påskeegg XL",
+    "value" : "199.00"
+}
+
+> {%
+  client.global.set("prizeId", response.body.id);
+%}
+
+### Assign a prize to participant, second time should give 409
+POST {{HostAddress}}/{{$prizeId}}/assign
+Content-Type: application/json
+
+{
+    "participantId" : {{$participant1Id}}
+}
+
+### Assign a prize to non-exsisting participant, should give 404
+POST {{HostAddress}}/{{$prizeId}}/assign
+Content-Type: application/json
+
+{
+    "participantId" : "1243"
+}
+
+### Assign a non-existing prize to participant, should give 404
+POST {{HostAddress}}/1234/assign
+Content-Type: application/json
+
+{
+    "participantId" : {{$participant1Id}}
+}
+
+### Collect a prize, second time should give 409
+POST {{HostAddress}}/{{$prizeId}}/collect
+Content-Type: application/json
+
+{
+    "participantId" : {{$participant1Id}}
+}
+
+### Conflict, 409
+DELETE {{HostAddress}}/participants/{{$participant1Id}}
+
+### NoContent, 204
+DELETE {{HostAddress}}/participants/{{$participant2Id}}
