@@ -1,7 +1,7 @@
 
 namespace EasterBunnyPrizeCentralWebApi.DTO.Service;
 
-public class CreateParticipantDTO
+public class AddParticipantDTO
 {
     public required string FullName { get; set; }
 

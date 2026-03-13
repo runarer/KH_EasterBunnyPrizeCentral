@@ -16,7 +16,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="DTO\Service\" />
     <Folder Include="Repository\" />
     <Folder Include="Service\" />
   </ItemGroup>

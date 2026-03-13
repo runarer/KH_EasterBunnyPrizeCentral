@@ -3,7 +3,7 @@ using EasterBunnyPrizeCentralCore.Model;
 
 namespace EasterBunnyPrizeCentralWebApi.DTO.Service;
 
-public class AddPrizeDTO
+public class PrizeDTO
 {
     public int Id { get; set; }
 
