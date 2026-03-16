@@ -71,7 +71,19 @@ public class PrizeCentralService(IPrizeCentralRepository repository) : IPrizeCen
 
     public async Task<Result<PrizeDTO>> CollectPrize(int id)
     {
-        throw new NotImplementedException();
+        var prize = await _repository.GetPrize(id);
+        if (prize is null)
+            return new Result<PrizeDTO>(ResultType.NotFound, null);
+
+        if (prize.Status != PrizeStatus.Assigned)
+            return new Result<PrizeDTO>(ResultType.Conflict, null);
+
+        prize.Status = PrizeStatus.Collected;
+        prize.UpdatedAtUtc = TimeProvider.System.GetUtcNow();
+
+        await _repository.Save();
+
+        return new Result<PrizeDTO>(ResultType.Ok, FromModelToDTO(prize));
     }
 
     public async Task<Result<ParticipantDTO>> DeleteParticipant(int id)
