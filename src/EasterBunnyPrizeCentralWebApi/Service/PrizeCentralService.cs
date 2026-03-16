@@ -6,65 +6,115 @@ using EasterBunnyPrizeCentralWebApi.Interface;
 
 namespace EasterBunnyPrizeCentralWebApi.Service;
 
-public class PrizeCentralService : IPrizeCentralService
+public class PrizeCentralService(IPrizeCentralRepository repository) : IPrizeCentralService
 {
-    public Task<ParticipantDTO> AddParticipant(AddParticipantDTO participant)
+
+    IPrizeCentralRepository _repository = repository;
+    public async Task<ParticipantDTO> AddParticipant(AddParticipantDTO participant)
+    {
+        var creationTime = TimeProvider.System.GetUtcNow();
+        var newParticipant = new Participant
+        {
+            FullName = participant.FullName,
+            Age = participant.Age,
+            City = participant.City,
+            CreatedAtUtc = creationTime,
+            UpdatedAtUtc = creationTime
+        };
+
+        var addedParticipant = await _repository.AddParticipant(newParticipant);
+
+        return FromModelToDTO(addedParticipant);
+    }
+
+    public async Task<PrizeDTO> AddPrize(AddPrizeDTO prize)
+    {
+        var creationTime = TimeProvider.System.GetUtcNow();
+        var newPrize = new Prize
+        {
+            Name = prize.Name,
+            Value = prize.Value,
+            Status = PrizeStatus.InStock,
+            CreatedAtUtc = creationTime,
+            UpdatedAtUtc = creationTime
+        };
+
+        var addedPrize = await _repository.AddPrize(newPrize);
+
+        return FromModelToDTO(addedPrize);
+    }
+
+    public async Task<Result<PrizeDTO>> AssignPrize(int prizeId, int participantId)
     {
         throw new NotImplementedException();
     }
 
-    public Task<PrizeDTO> AddPrize(AddPrizeDTO prize)
+    public async Task<Result<PrizeDTO>> CollectPrize(int id)
     {
         throw new NotImplementedException();
     }
 
-    public Task<Result<PrizeDTO>> AssignPrize(int prizeId, int participantId)
+    public async Task<Result<ParticipantDTO>> DeleteParticipant(int id)
     {
         throw new NotImplementedException();
     }
 
-    public Task<Result<PrizeDTO>> CollectPrize(int id)
+    public async Task<Result<PrizeDTO>> DeletePrize(int id)
     {
         throw new NotImplementedException();
     }
 
-    public Task<Result<ParticipantDTO>> DeleteParticipant(int id)
+    public async Task<Result<ParticipantDTO>> GetParticipant(int id)
     {
         throw new NotImplementedException();
     }
 
-    public Task<Result<PrizeDTO>> DeletePrize(int id)
+    public async Task<IReadOnlyList<ParticipantDTO>> GetParticipants(string? city = null, string? q = null)
     {
         throw new NotImplementedException();
     }
 
-    public Task<Result<ParticipantDTO>> GetParticipant(int id)
+    public async Task<Result<PrizeDTO>> GetPrize(int id)
     {
         throw new NotImplementedException();
     }
 
-    public Task<IReadOnlyList<ParticipantDTO>> GetParticipants(string? city = null, string? q = null)
+    public async Task<IReadOnlyList<PrizeDTO>> GetPrizes(PrizeStatus? status = null, string? q = null)
     {
         throw new NotImplementedException();
     }
 
-    public Task<Result<PrizeDTO>> GetPrize(int id)
+    public async Task<Result<ParticipantDTO>> UpdateParticipant(int id, AddParticipantDTO participant)
     {
         throw new NotImplementedException();
     }
 
-    public Task<IReadOnlyList<PrizeDTO>> GetPrizes(PrizeStatus? status = null, string? q = null)
+    public async Task<Result<PrizeDTO>> UpdatePrize(int id, AddPrizeDTO prize)
     {
         throw new NotImplementedException();
     }
 
-    public Task<Result<ParticipantDTO>> UpdateParticipant(int id, AddParticipantDTO participant)
+    private ParticipantDTO FromModelToDTO(Participant participant)
     {
-        throw new NotImplementedException();
+        return new ParticipantDTO
+        {
+            Id = participant.Id,
+            FullName = participant.FullName,
+            Age = participant.Age,
+            City = participant.City,
+            CreatedAtUtc = participant.CreatedAtUtc,
+            UpdatedAtUtc = participant.UpdatedAtUtc,
+        };
     }
-
-    public Task<Result<PrizeDTO>> UpdatePrize(int id, AddPrizeDTO prize)
+    private PrizeDTO FromModelToDTO(Prize prize)
     {
-        throw new NotImplementedException();
+        return new PrizeDTO
+        {
+            Id = prize.Id,
+            Name = prize.Name,
+            Status = prize.Status,
+            CreatedAtUtc = prize.CreatedAtUtc,
+            UpdatedAtUtc = prize.UpdatedAtUtc,
+        };
     }
 }
