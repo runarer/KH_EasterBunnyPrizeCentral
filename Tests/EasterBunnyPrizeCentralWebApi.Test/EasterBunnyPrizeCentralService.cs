@@ -163,7 +163,7 @@ public class EasterBunnyPrizeCentralService
         await service.AssignPrize(addedPrize.Id, addedParticipant.Id);
 
         // Collect prize, already collected
-        var result = await service.DeletePrize(addedPrize.Id);
+        var result = await service.DeleteParticipant(addedPrize.Id);
 
         // Assure return Conflict
         Assert.Equal(ResultType.Conflict, result.Type);
