@@ -1,8 +1,6 @@
 
 using EasterBunnyPrizeCentralCore.Model;
 using EasterBunnyPrizeCentralWebApi.Interface;
-using EasterBunnyPrizeCentralWebApi.Repository;
-using EasterBunnyPrizeCentralWebApi.DTO.Repository;
 using EasterBunnyPrizeCentralWebApi.Service;
 
 namespace EasterBunnyPrizeCentralWebApi.Test;
@@ -15,94 +13,178 @@ public class EasterBunnyPrizeCentralService
         // Add prize
         IPrizeCentralRepository repository = new InMemoryRepository();
         IPrizeCentralService service = new PrizeCentralService();
-        var prize = new CreatePrizeDTO { Name = "Test Prize Item", Value = 12.99M, };
-        var participant = new CreateParticipantDTO { FullName = "Test Participant", Age = 12, City = "Test City" };
-        repository.AddPrize(prize);
-        repository.AddParticipant(participant);
+        var prize = new Prize { Name = "Test Prize Item", Value = 12.99M, };
+        var addedPrize = await repository.AddPrize(prize);
 
         // Assign prize
+        var result = await service.AssignPrize(addedPrize.Id, 0);
 
         // Assure returned prize and Ok
-        throw new NotImplementedException("Method not implemented yet");
+        Assert.Equal(ResultType.Ok, result.Type);
+        Assert.NotNull(result.DTO);
+        Assert.Equal(prize.Name, result.DTO.Name);
+        Assert.Equal(prize.Value, result.DTO.Value);
     }
 
     [Fact]
     public async Task AssignPrize_AssignPrizeThatsAlreadyAssigned_ReturnConflict()
     {
-        throw new NotImplementedException("Method not implemented yet");
+        IPrizeCentralRepository repository = new InMemoryRepository();
+        IPrizeCentralService service = new PrizeCentralService();
+        var prize = new Prize { Name = "Test Prize Item", Value = 12.99M, };
+        var addedPrize = await repository.AddPrize(prize);
+        await service.AssignPrize(addedPrize.Id, 0);
+
+        // Assign prize second time
+        var result = await service.AssignPrize(addedPrize.Id, 0);
+
+        // Assure return Conflict
+        Assert.Equal(ResultType.Conflict, result.Type);
+        Assert.Null(result.DTO);
     }
 
     [Fact]
     public async Task AssignPrize_AssignPrizeThatsCollected_ReturnConflict()
     {
-        throw new NotImplementedException("Method not implemented yet");
+        IPrizeCentralRepository repository = new InMemoryRepository();
+        IPrizeCentralService service = new PrizeCentralService();
+        var prize = new Prize { Name = "Test Prize Item", Value = 12.99M, };
+        var addedPrize = await repository.AddPrize(prize);
+
+        // Assign prize
+        var result = await service.AssignPrize(addedPrize.Id, 0);
+
+        // Assure return Conflict
+        Assert.Equal(ResultType.Conflict, result.Type);
+        Assert.Null(result.DTO);
     }
 
     [Fact]
     public async Task CollectPrize_CollectPrizeThatsAssigned_ReturnOk()
     {
-        throw new NotImplementedException("Method not implemented yet");
+        // Add prize
+        IPrizeCentralRepository repository = new InMemoryRepository();
+        IPrizeCentralService service = new PrizeCentralService();
+        var prize = new Prize { Name = "Test Prize Item", Value = 12.99M, };
+        var addedPrize = await repository.AddPrize(prize);
+        await service.AssignPrize(addedPrize.Id, 0);
+
+        // Collect prize
+        var result = await service.CollectPrize(addedPrize.Id);
+
+        // Assure returned prize and Ok
+        Assert.Equal(ResultType.Ok, result.Type);
+        Assert.NotNull(result.DTO);
+        Assert.Equal(prize.Name, result.DTO.Name);
+        Assert.Equal(prize.Value, result.DTO.Value);
     }
 
     [Fact]
     public async Task CollectPrize_CollectPrizeThatsInStock_ReturnConflict()
     {
-        throw new NotImplementedException("Method not implemented yet");
+        // Add prize
+        IPrizeCentralRepository repository = new InMemoryRepository();
+        IPrizeCentralService service = new PrizeCentralService();
+        var prize = new Prize { Name = "Test Prize Item", Value = 12.99M, };
+        var addedPrize = await repository.AddPrize(prize);
+
+        // Collect prize, not assigned
+        var result = await service.CollectPrize(addedPrize.Id);
+
+        // Assure return Conflict
+        Assert.Equal(ResultType.Conflict, result.Type);
+        Assert.Null(result.DTO);
     }
 
     [Fact]
     public async Task CollectPrize_CollectPrizeThatsCollected_ReturnConflict()
     {
-        throw new NotImplementedException("Method not implemented yet");
+        // Add prize
+        IPrizeCentralRepository repository = new InMemoryRepository();
+        IPrizeCentralService service = new PrizeCentralService();
+        var prize = new Prize { Name = "Test Prize Item", Value = 12.99M, };
+        var addedPrize = await repository.AddPrize(prize);
+        await service.AssignPrize(addedPrize.Id, 0);
+        await service.CollectPrize(addedPrize.Id);
+
+        // Collect prize, already collected
+        var result = await service.CollectPrize(addedPrize.Id);
+
+        // Assure return Conflict
+        Assert.Equal(ResultType.Conflict, result.Type);
+        Assert.Null(result.DTO);
     }
 
     [Fact]
     public async Task DeletePrize_DeleteAPrizeThatsCollected_ReturnConflict()
     {
-        throw new NotImplementedException("Method not implemented yet");
+        // Add prize
+        IPrizeCentralRepository repository = new InMemoryRepository();
+        IPrizeCentralService service = new PrizeCentralService();
+        var prize = new Prize { Name = "Test Prize Item", Value = 12.99M, };
+        var addedPrize = await repository.AddPrize(prize);
+        await service.AssignPrize(addedPrize.Id, 0);
+        await service.CollectPrize(addedPrize.Id);
+
+        // Collect prize, already collected
+        var result = await service.DeletePrize(addedPrize.Id);
+
+        // Assure return Conflict
+        Assert.Equal(ResultType.Conflict, result.Type);
+        Assert.Null(result.DTO);
     }
 
     [Fact]
     public async Task DeleteParticipant_DeleteParticipantWithAnAssignedPrize_ReturnConflict()
     {
-        throw new NotImplementedException("Method not implemented yet");
+        // Add prize
+        IPrizeCentralRepository repository = new InMemoryRepository();
+        IPrizeCentralService service = new PrizeCentralService();
+        var prize = new Prize { Name = "Test Prize Item", Value = 12.99M, };
+        var addedPrize = await repository.AddPrize(prize);
+        await service.AssignPrize(addedPrize.Id, 0);
+
+        // Collect prize, already collected
+        var result = await service.DeletePrize(addedPrize.Id);
+
+        // Assure return Conflict
+        Assert.Equal(ResultType.Conflict, result.Type);
+        Assert.Null(result.DTO);
     }
 
     private class InMemoryRepository : IPrizeCentralRepository
     {
         private List<Prize> _prizes = [];
         private List<Participant> _participants = [];
-        public async Task<ParticipantDTO> AddParticipant(CreateParticipantDTO participant)
+        public async Task<Participant> AddParticipant(Participant participant)
         {
-            var id = _participants.Count;
-            var newParticipant = FromDTOToModel(participant, id);
+            participant.Id = _participants.Count;
 
-            _participants.Add(newParticipant);
+            _participants.Add(participant);
 
-            return FromModelToDTO(newParticipant);
+            return participant;
         }
 
-        public async Task<PrizeDTO> AddPrize(CreatePrizeDTO prize)
+        public async Task<Prize> AddPrize(Prize prize)
         {
-            var id = _prizes.Count;
-            var newPrize = FromDTOToModel(prize, id);
+            prize.Id = _prizes.Count;
 
-            _prizes.Add(newPrize);
+            _prizes.Add(prize);
 
-            return FromModelToDTO(newPrize);
+            return prize;
         }
 
-        public async Task<PrizeDTO> AssignPrize(int prizeId, int participantId)
+        public async Task<Prize> AssignPrize(int prizeId, int participantId)
         {
             _prizes[prizeId].Status = PrizeStatus.Assigned;
             _prizes[prizeId].ParticipantId = participantId;
-            return FromModelToDTO(_prizes[prizeId]);
+            return _prizes[prizeId];
         }
 
-        public async Task<PrizeDTO> CollectPrize(int id)
+        public async Task<Prize> CollectPrize(int id)
         {
             _prizes[id].Status = PrizeStatus.Collected;
-            return FromModelToDTO(_prizes[id]);
+            return _prizes[id];
         }
 
         public async Task DeleteParticipant(int id)
@@ -115,83 +197,34 @@ public class EasterBunnyPrizeCentralService
             _prizes.RemoveAt(id);
         }
 
-        public async Task<ParticipantDTO?> GetParticipant(int id)
+        public async Task<Participant?> GetParticipant(int id)
         {
             throw new NotImplementedException();
         }
 
-        public async Task<IReadOnlyList<ParticipantDTO>> GetParticipants(string? city = null, string? q = null)
+        public async Task<IReadOnlyList<Participant>> GetParticipants(string? city = null, string? q = null)
         {
             throw new NotImplementedException();
         }
 
-        public async Task<PrizeDTO?> GetPrize(int id)
+        public async Task<Prize?> GetPrize(int id)
         {
             throw new NotImplementedException();
         }
 
-        public async Task<IReadOnlyList<PrizeDTO>> GetPrizes(PrizeStatus? status = null, string? q = null)
+        public async Task<IReadOnlyList<Prize>> GetPrizes(PrizeStatus? status = null, string? q = null)
         {
             throw new NotImplementedException();
         }
 
-        public async Task<ParticipantDTO?> UpdateParticipant(int id, CreateParticipantDTO participant)
+        public async Task<Participant?> UpdateParticipant(int id, Participant participant)
         {
             throw new NotImplementedException();
         }
 
-        public async Task<PrizeDTO?> UpdatePrize(int id, CreatePrizeDTO prize)
+        public async Task<Prize?> UpdatePrize(int id, Prize prize)
         {
             throw new NotImplementedException();
-        }
-
-        private static Participant FromDTOToModel(CreateParticipantDTO participant, int id)
-        {
-            return new Participant
-            {
-                Id = id,
-                FullName = participant.FullName,
-                Age = participant.Age,
-                City = participant.City,
-                CreatedAtUtc = DateTime.Now,
-                UpdatedAtUtc = DateTime.Now
-            };
-        }
-        private static ParticipantDTO FromModelToDTO(Participant participant)
-        {
-            return new ParticipantDTO
-            {
-                Id = participant.Id,
-                FullName = participant.FullName,
-                Age = participant.Age,
-                City = participant.City,
-                CreatedAtUtc = DateTime.Now,
-                UpdatedAtUtc = DateTime.Now
-            };
-        }
-        private static Prize FromDTOToModel(CreatePrizeDTO prize, int id)
-        {
-            return new Prize
-            {
-                Id = id,
-                Name = prize.Name,
-                Status = PrizeStatus.InStock,
-                ParticipantId = null,
-                CreatedAtUtc = DateTime.Now,
-                UpdatedAtUtc = DateTime.Now
-            };
-        }
-        private static PrizeDTO FromModelToDTO(Prize prize)
-        {
-            return new PrizeDTO
-            {
-                Id = prize.Id,
-                Name = prize.Name,
-                Status = prize.Status,
-                ParticipantId = prize.ParticipantId,
-                CreatedAtUtc = DateTime.Now,
-                UpdatedAtUtc = DateTime.Now
-            };
         }
     }
 }
