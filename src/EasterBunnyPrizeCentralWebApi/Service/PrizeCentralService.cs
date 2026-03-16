@@ -28,12 +28,12 @@ public class PrizeCentralService : IPrizeCentralService
         throw new NotImplementedException();
     }
 
-    public Task DeleteParticipant(int id)
+    public Task<Result<ParticipantDTO>> DeleteParticipant(int id)
     {
         throw new NotImplementedException();
     }
 
-    public Task DeletePrize(int id)
+    public Task<Result<PrizeDTO>> DeletePrize(int id)
     {
         throw new NotImplementedException();
     }
