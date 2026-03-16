@@ -6,7 +6,7 @@ namespace EasterBunnyPrizeCentralWebApi.Interface;
 
 public interface IPrizeCentralService
 {
-    Task<PrizeDTO> AddPrize(AddParticipantDTO prize);
+    Task<PrizeDTO> AddPrize(AddPrizeDTO prize);
     Task<IReadOnlyList<PrizeDTO>> GetPrizes(PrizeStatus? status = null, string? q = null);
     Task<Result<PrizeDTO>> GetPrize(int id);
     Task<Result<PrizeDTO>> UpdatePrize(int id, AddPrizeDTO prize);
