@@ -12,7 +12,7 @@ public class EasterBunnyPrizeCentralService
     {
         // Add prize
         IPrizeCentralRepository repository = new InMemoryRepository();
-        IPrizeCentralService service = new PrizeCentralService();
+        IPrizeCentralService service = new PrizeCentralService(repository);
         var prize = new Prize { Name = "Test Prize Item", Value = 12.99M, };
         var addedPrize = await repository.AddPrize(prize);
 
@@ -30,7 +30,7 @@ public class EasterBunnyPrizeCentralService
     public async Task AssignPrize_AssignPrizeThatsAlreadyAssigned_ReturnConflict()
     {
         IPrizeCentralRepository repository = new InMemoryRepository();
-        IPrizeCentralService service = new PrizeCentralService();
+        IPrizeCentralService service = new PrizeCentralService(repository);
         var prize = new Prize { Name = "Test Prize Item", Value = 12.99M, };
         var addedPrize = await repository.AddPrize(prize);
         await service.AssignPrize(addedPrize.Id, 0);
@@ -47,7 +47,7 @@ public class EasterBunnyPrizeCentralService
     public async Task AssignPrize_AssignPrizeThatsCollected_ReturnConflict()
     {
         IPrizeCentralRepository repository = new InMemoryRepository();
-        IPrizeCentralService service = new PrizeCentralService();
+        IPrizeCentralService service = new PrizeCentralService(repository);
         var prize = new Prize { Name = "Test Prize Item", Value = 12.99M, };
         var addedPrize = await repository.AddPrize(prize);
 
@@ -64,7 +64,7 @@ public class EasterBunnyPrizeCentralService
     {
         // Add prize
         IPrizeCentralRepository repository = new InMemoryRepository();
-        IPrizeCentralService service = new PrizeCentralService();
+        IPrizeCentralService service = new PrizeCentralService(repository);
         var prize = new Prize { Name = "Test Prize Item", Value = 12.99M, };
         var addedPrize = await repository.AddPrize(prize);
         await service.AssignPrize(addedPrize.Id, 0);
@@ -84,7 +84,7 @@ public class EasterBunnyPrizeCentralService
     {
         // Add prize
         IPrizeCentralRepository repository = new InMemoryRepository();
-        IPrizeCentralService service = new PrizeCentralService();
+        IPrizeCentralService service = new PrizeCentralService(repository);
         var prize = new Prize { Name = "Test Prize Item", Value = 12.99M, };
         var addedPrize = await repository.AddPrize(prize);
 
@@ -101,7 +101,7 @@ public class EasterBunnyPrizeCentralService
     {
         // Add prize
         IPrizeCentralRepository repository = new InMemoryRepository();
-        IPrizeCentralService service = new PrizeCentralService();
+        IPrizeCentralService service = new PrizeCentralService(repository);
         var prize = new Prize { Name = "Test Prize Item", Value = 12.99M, };
         var addedPrize = await repository.AddPrize(prize);
         await service.AssignPrize(addedPrize.Id, 0);
@@ -120,7 +120,7 @@ public class EasterBunnyPrizeCentralService
     {
         // Add prize
         IPrizeCentralRepository repository = new InMemoryRepository();
-        IPrizeCentralService service = new PrizeCentralService();
+        IPrizeCentralService service = new PrizeCentralService(repository);
         var prize = new Prize { Name = "Test Prize Item", Value = 12.99M, };
         var addedPrize = await repository.AddPrize(prize);
         await service.AssignPrize(addedPrize.Id, 0);
@@ -139,7 +139,7 @@ public class EasterBunnyPrizeCentralService
     {
         // Add prize
         IPrizeCentralRepository repository = new InMemoryRepository();
-        IPrizeCentralService service = new PrizeCentralService();
+        IPrizeCentralService service = new PrizeCentralService(repository);
         var prize = new Prize { Name = "Test Prize Item", Value = 12.99M, };
         var addedPrize = await repository.AddPrize(prize);
         await service.AssignPrize(addedPrize.Id, 0);
@@ -172,19 +172,6 @@ public class EasterBunnyPrizeCentralService
             _prizes.Add(prize);
 
             return prize;
-        }
-
-        public async Task<Prize> AssignPrize(int prizeId, int participantId)
-        {
-            _prizes[prizeId].Status = PrizeStatus.Assigned;
-            _prizes[prizeId].ParticipantId = participantId;
-            return _prizes[prizeId];
-        }
-
-        public async Task<Prize> CollectPrize(int id)
-        {
-            _prizes[id].Status = PrizeStatus.Collected;
-            return _prizes[id];
         }
 
         public async Task DeleteParticipant(int id)
@@ -226,5 +213,6 @@ public class EasterBunnyPrizeCentralService
         {
             throw new NotImplementedException();
         }
+        public async Task Save() { }
     }
 }
