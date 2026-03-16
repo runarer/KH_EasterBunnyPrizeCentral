@@ -15,9 +15,11 @@ public class EasterBunnyPrizeCentralService
         IPrizeCentralService service = new PrizeCentralService(repository);
         var prize = new Prize { Name = "Test Prize Item", Value = 12.99M, };
         var addedPrize = await repository.AddPrize(prize);
+        var participant = new Participant { FullName = "Test Participant", Age = 12, City = "Test City" };
+        var addedParticipant = await repository.AddParticipant(participant);
 
         // Assign prize
-        var result = await service.AssignPrize(addedPrize.Id, 0);
+        var result = await service.AssignPrize(addedPrize.Id, addedParticipant.Id);
 
         // Assure returned prize and Ok
         Assert.Equal(ResultType.Ok, result.Type);
@@ -33,10 +35,12 @@ public class EasterBunnyPrizeCentralService
         IPrizeCentralService service = new PrizeCentralService(repository);
         var prize = new Prize { Name = "Test Prize Item", Value = 12.99M, };
         var addedPrize = await repository.AddPrize(prize);
-        await service.AssignPrize(addedPrize.Id, 0);
+        var participant = new Participant { FullName = "Test Participant", Age = 12, City = "Test City" };
+        var addedParticipant = await repository.AddParticipant(participant);
+        await service.AssignPrize(addedPrize.Id, addedParticipant.Id);
 
         // Assign prize second time
-        var result = await service.AssignPrize(addedPrize.Id, 0);
+        var result = await service.AssignPrize(addedPrize.Id, addedParticipant.Id);
 
         // Assure return Conflict
         Assert.Equal(ResultType.Conflict, result.Type);
@@ -50,9 +54,13 @@ public class EasterBunnyPrizeCentralService
         IPrizeCentralService service = new PrizeCentralService(repository);
         var prize = new Prize { Name = "Test Prize Item", Value = 12.99M, };
         var addedPrize = await repository.AddPrize(prize);
+        var participant = new Participant { FullName = "Test Participant", Age = 12, City = "Test City" };
+        var addedParticipant = await repository.AddParticipant(participant);
+        await service.AssignPrize(addedPrize.Id, addedParticipant.Id);
+        await service.CollectPrize(addedPrize.Id);
 
         // Assign prize
-        var result = await service.AssignPrize(addedPrize.Id, 0);
+        var result = await service.AssignPrize(addedPrize.Id, addedParticipant.Id);
 
         // Assure return Conflict
         Assert.Equal(ResultType.Conflict, result.Type);
@@ -67,7 +75,9 @@ public class EasterBunnyPrizeCentralService
         IPrizeCentralService service = new PrizeCentralService(repository);
         var prize = new Prize { Name = "Test Prize Item", Value = 12.99M, };
         var addedPrize = await repository.AddPrize(prize);
-        await service.AssignPrize(addedPrize.Id, 0);
+        var participant = new Participant { FullName = "Test Participant", Age = 12, City = "Test City" };
+        var addedParticipant = await repository.AddParticipant(participant);
+        await service.AssignPrize(addedPrize.Id, addedParticipant.Id);
 
         // Collect prize
         var result = await service.CollectPrize(addedPrize.Id);
@@ -86,6 +96,8 @@ public class EasterBunnyPrizeCentralService
         IPrizeCentralRepository repository = new InMemoryRepository();
         IPrizeCentralService service = new PrizeCentralService(repository);
         var prize = new Prize { Name = "Test Prize Item", Value = 12.99M, };
+        var participant = new Participant { FullName = "Test Participant", Age = 12, City = "Test City" };
+        var addedParticipant = await repository.AddParticipant(participant);
         var addedPrize = await repository.AddPrize(prize);
 
         // Collect prize, not assigned
@@ -104,7 +116,9 @@ public class EasterBunnyPrizeCentralService
         IPrizeCentralService service = new PrizeCentralService(repository);
         var prize = new Prize { Name = "Test Prize Item", Value = 12.99M, };
         var addedPrize = await repository.AddPrize(prize);
-        await service.AssignPrize(addedPrize.Id, 0);
+        var participant = new Participant { FullName = "Test Participant", Age = 12, City = "Test City" };
+        var addedParticipant = await repository.AddParticipant(participant);
+        await service.AssignPrize(addedPrize.Id, addedParticipant.Id);
         await service.CollectPrize(addedPrize.Id);
 
         // Collect prize, already collected
@@ -123,7 +137,9 @@ public class EasterBunnyPrizeCentralService
         IPrizeCentralService service = new PrizeCentralService(repository);
         var prize = new Prize { Name = "Test Prize Item", Value = 12.99M, };
         var addedPrize = await repository.AddPrize(prize);
-        await service.AssignPrize(addedPrize.Id, 0);
+        var participant = new Participant { FullName = "Test Participant", Age = 12, City = "Test City" };
+        var addedParticipant = await repository.AddParticipant(participant);
+        await service.AssignPrize(addedPrize.Id, addedParticipant.Id);
         await service.CollectPrize(addedPrize.Id);
 
         // Collect prize, already collected
@@ -142,7 +158,9 @@ public class EasterBunnyPrizeCentralService
         IPrizeCentralService service = new PrizeCentralService(repository);
         var prize = new Prize { Name = "Test Prize Item", Value = 12.99M, };
         var addedPrize = await repository.AddPrize(prize);
-        await service.AssignPrize(addedPrize.Id, 0);
+        var participant = new Participant { FullName = "Test Participant", Age = 12, City = "Test City" };
+        var addedParticipant = await repository.AddParticipant(participant);
+        await service.AssignPrize(addedPrize.Id, addedParticipant.Id);
 
         // Collect prize, already collected
         var result = await service.DeletePrize(addedPrize.Id);
@@ -186,7 +204,7 @@ public class EasterBunnyPrizeCentralService
 
         public async Task<Participant?> GetParticipant(int id)
         {
-            throw new NotImplementedException();
+            return _participants[id];
         }
 
         public async Task<IReadOnlyList<Participant>> GetParticipants(string? city = null, string? q = null)
@@ -196,7 +214,7 @@ public class EasterBunnyPrizeCentralService
 
         public async Task<Prize?> GetPrize(int id)
         {
-            throw new NotImplementedException();
+            return _prizes[id];
         }
 
         public async Task<IReadOnlyList<Prize>> GetPrizes(PrizeStatus? status = null, string? q = null)
