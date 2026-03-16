@@ -3,7 +3,7 @@ namespace EasterBunnyPrizeCentralCore.Model;
 
 public class Participant
 {
-    public int Id { get; init; } // Er det trygt å bruke init?, forventer ikke Jason på besøk, så antageligvis
+    public int Id { get; set; } // Er det trygt å bruke init?, forventer ikke Jason på besøk, så antageligvis
 
     public string FullName { get; set; } = null!;
 
