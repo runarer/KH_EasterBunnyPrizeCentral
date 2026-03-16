@@ -232,5 +232,10 @@ public class EasterBunnyPrizeCentralService
             throw new NotImplementedException();
         }
         public async Task Save() { }
+
+        public async Task<IReadOnlyList<Prize>> GetParticipantPrizes(int id)
+        {
+            return [.. _prizes.Where(prize => prize.ParticipantId == id)];
+        }
     }
 }
