@@ -9,8 +9,6 @@ public interface IPrizeCentralRepository
     Task<IReadOnlyList<Prize>> GetPrizes(PrizeStatus? status = null, string? q = null);
     Task<Prize?> GetPrize(int id);
     Task<Prize?> UpdatePrize(int id, Prize prize);
-    Task<Prize> AssignPrize(int prizeId, int participantId);
-    Task<Prize> CollectPrize(int id);
     Task DeletePrize(int id);
 
     Task<Participant> AddParticipant(Participant participant);
@@ -18,4 +16,6 @@ public interface IPrizeCentralRepository
     Task<Participant?> GetParticipant(int id);
     Task<Participant?> UpdateParticipant(int id, Participant participant);
     Task DeleteParticipant(int id);
+
+    Task Save();
 }
