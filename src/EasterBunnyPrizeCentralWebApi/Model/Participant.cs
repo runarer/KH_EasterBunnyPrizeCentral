@@ -13,6 +13,6 @@ public class Participant
 
     public DateTimeOffset CreatedAtUtc { get; set; }
 
-    public DateTimeOffset UpdatedArUtc { get; set; }
+    public DateTimeOffset UpdatedAtUtc { get; set; }
 
 }
