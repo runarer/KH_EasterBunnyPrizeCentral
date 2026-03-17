@@ -25,6 +25,8 @@ internal static class DtoConverters
             Id = dto.Id,
             Name = dto.Name,
             Value = dto.Value,
+            Status = dto.Status,
+            ParticipantId = dto.ParticipantId,
             CreatedAtUtc = dto.CreatedAtUtc,
             UpdatedAtUtc = dto.UpdatedAtUtc,
         };
