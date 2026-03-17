@@ -1,6 +1,6 @@
 
 
-using EasterBunnyPrizeCentralCore.Model;
+using EasterBunnyPrizeCentralWebApi.Model;
 using EasterBunnyPrizeCentralWebApi.DTO.Service;
 using EasterBunnyPrizeCentralWebApi.Interface;
 
@@ -92,7 +92,7 @@ public class PrizeCentralService(IPrizeCentralRepository repository) : IPrizeCen
         if (participant is null)
             return new Result<ParticipantDTO>(ResultType.NotFound, null);
 
-        var prizes = await _repository.GetParticipantPrizes(id);
+        var prizes = await _repository.GetPrizes(null, id, null);
         if (prizes.Count > 0)
             return new Result<ParticipantDTO>(ResultType.Conflict, null);
 

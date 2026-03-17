@@ -1,5 +1,5 @@
 
-using EasterBunnyPrizeCentralCore.Model;
+using EasterBunnyPrizeCentralWebApi.Model;
 using EasterBunnyPrizeCentralWebApi.Interface;
 
 namespace EasterBunnyPrizeCentralWebApi.Repository;
@@ -63,7 +63,7 @@ public class InMemoryRepository : IPrizeCentralRepository
         return _prizes[id];
     }
 
-    public async Task<IReadOnlyList<Prize>> GetPrizes(PrizeStatus? status = null, string? q = null)
+    public async Task<IReadOnlyList<Prize>> GetPrizes(PrizeStatus? status = null, int? participantId = null, string? q = null)
     {
         var query = _prizes.AsQueryable();
 

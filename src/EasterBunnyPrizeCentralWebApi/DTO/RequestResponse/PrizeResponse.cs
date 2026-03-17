@@ -1,5 +1,5 @@
 
-using EasterBunnyPrizeCentralCore.Model;
+using EasterBunnyPrizeCentralWebApi.Model;
 
 namespace EasterBunnyPrizeCentralWebApi.DTO.RequestResponse;
 
