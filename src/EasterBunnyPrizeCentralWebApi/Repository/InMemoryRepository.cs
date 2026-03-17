@@ -6,63 +6,99 @@ namespace EasterBunnyPrizeCentralWebApi.Repository;
 
 public class InMemoryRepository : IPrizeCentralRepository
 {
-    public Task<Participant> AddParticipant(Participant participant)
+    private readonly List<Prize> _prizes = [];
+    private readonly List<Participant> _participants = [];
+    public async Task<Participant> AddParticipant(Participant participant)
     {
-        throw new NotImplementedException();
+        participant.Id = _participants.Count;
+
+        _participants.Add(participant);
+
+        return participant;
     }
 
-    public Task<Prize> AddPrize(Prize prize)
+    public async Task<Prize> AddPrize(Prize prize)
     {
-        throw new NotImplementedException();
+        prize.Id = _prizes.Count;
+
+        _prizes.Add(prize);
+
+        return prize;
     }
 
-    public Task DeleteParticipant(int id)
+    public async Task DeleteParticipant(int id)
     {
-        throw new NotImplementedException();
+        _participants.RemoveAt(id);
     }
 
-    public Task DeletePrize(int id)
+    public async Task DeletePrize(int id)
     {
-        throw new NotImplementedException();
+        _prizes.RemoveAt(id);
     }
 
-    public Task<Participant?> GetParticipant(int id)
+    public async Task<Participant?> GetParticipant(int id)
     {
-        throw new NotImplementedException();
+        if (id < 0 || id >= _participants.Count)
+            return null;
+        return _participants[id];
     }
 
-    public Task<IReadOnlyList<Prize>> GetParticipantPrizes(int id)
+    public async Task<IReadOnlyList<Participant>> GetParticipants(string? city = null, string? q = null)
     {
-        throw new NotImplementedException();
+        var query = _participants.AsQueryable();
+
+        if (city is not null)
+            query = query.Where(prize => prize.City == city);
+
+        if (q is not null)
+            query = query.Where(prize => prize.FullName.Contains(q));
+
+        return [.. query];
     }
 
-    public Task<IReadOnlyList<Participant>> GetParticipants(string? city = null, string? q = null)
+    public async Task<Prize?> GetPrize(int id)
     {
-        throw new NotImplementedException();
+        if (id < 0 || id >= _participants.Count)
+            return null;
+        return _prizes[id];
     }
 
-    public Task<Prize?> GetPrize(int id)
+    public async Task<IReadOnlyList<Prize>> GetPrizes(PrizeStatus? status = null, string? q = null)
     {
-        throw new NotImplementedException();
+        var query = _prizes.AsQueryable();
+
+        if (status is not null)
+            query = query.Where(prize => prize.Status == status);
+
+        if (q is not null)
+            query = query.Where(prize => prize.Name.Contains(q));
+
+        return [.. query];
     }
 
-    public Task<IReadOnlyList<Prize>> GetPrizes(PrizeStatus? status = null, string? q = null)
+    public async Task<Participant?> UpdateParticipant(int id, Participant participant)
     {
-        throw new NotImplementedException();
+        if (id < 0 || id >= _participants.Count)
+            return null;
+
+        _participants[id] = participant;
+
+        return _participants[id];
     }
 
-    public Task Save()
+    public async Task<Prize?> UpdatePrize(int id, Prize prize)
     {
-        throw new NotImplementedException();
-    }
+        if (id < 0 || id >= _participants.Count)
+            return null;
 
-    public Task<Participant?> UpdateParticipant(int id, Participant participant)
-    {
-        throw new NotImplementedException();
-    }
+        _prizes[id] = prize;
 
-    public Task<Prize?> UpdatePrize(int id, Prize prize)
+        return _prizes[id];
+    }
+    public async Task Save() { }
+
+    public async Task<IReadOnlyList<Prize>> GetParticipantPrizes(int id)
     {
-        throw new NotImplementedException();
+        return [.. _prizes.Where(prize => prize.ParticipantId == id)];
     }
 }
