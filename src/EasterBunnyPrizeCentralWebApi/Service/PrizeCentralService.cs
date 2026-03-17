@@ -162,8 +162,11 @@ public class PrizeCentralService(IPrizeCentralRepository repository) : IPrizeCen
         return new Result<ParticipantDTO>(ResultType.Ok, FromModelToDTO(participant));
     }
 
-    public async Task<Result<PrizeDTO>> UpdatePrize(int id, AddPrizeDTO update)
+    public async Task<Result<PrizeDTO>> UpdatePrize(int id, UpdatePrizeDTO update)
     {
+        if (id != update.Id)
+            return new Result<PrizeDTO>(ResultType.Conflict, null);
+
         var prize = await _repository.GetPrize(id);
         if (prize is null)
             return new Result<PrizeDTO>(ResultType.NotFound, null);

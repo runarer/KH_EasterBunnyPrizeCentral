@@ -9,7 +9,7 @@ public interface IPrizeCentralService
     Task<PrizeDTO> AddPrize(AddPrizeDTO prize);
     Task<Result<IReadOnlyList<PrizeDTO>>> GetPrizes(PrizeStatus? status = null, int? participantId = null, string? q = null);
     Task<Result<PrizeDTO>> GetPrize(int id);
-    Task<Result<PrizeDTO>> UpdatePrize(int id, AddPrizeDTO prize);
+    Task<Result<PrizeDTO>> UpdatePrize(int id, UpdatePrizeDTO prize);
     Task<Result<PrizeDTO>> AssignPrize(int prizeId, int participantId);
     Task<Result<PrizeDTO>> CollectPrize(int id);
     Task<Result<PrizeDTO>> DeletePrize(int id);
