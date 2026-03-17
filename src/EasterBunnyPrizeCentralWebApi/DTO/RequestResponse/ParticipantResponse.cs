@@ -1,4 +1,6 @@
 
+using System.ComponentModel.DataAnnotations;
+
 namespace EasterBunnyPrizeCentralWebApi.DTO.RequestResponse;
 
 public class ParticipantResponse
