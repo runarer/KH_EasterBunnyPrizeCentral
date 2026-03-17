@@ -2,7 +2,6 @@
 using EasterBunnyPrizeCentralWebApi.DTO.RequestResponse;
 using EasterBunnyPrizeCentralWebApi.DTO.Service;
 using EasterBunnyPrizeCentralWebApi.Interface;
-using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace EasterBunnyPrizeCentralWebApi.Endpoints;
 
@@ -10,9 +9,11 @@ public static class ParticipantsEndpoints
 {
     public static void MapParticipantsEndpoints(this WebApplication app)
     {
-        app.MapGet("/api/participants", (IPrizeCentralService service, string? city, string? q) =>
+        app.MapGet("/api/participants", async (IPrizeCentralService service, string? city, string? q) =>
         {
+            var participants = await service.GetParticipants(city, q);
 
+            return Results.Ok(participants.Select(FromServiceDtoToResponse).ToList());
         });
 
         app.MapGet("/api/participants/{id}", async (IPrizeCentralService service, int id) =>
@@ -51,12 +52,33 @@ public static class ParticipantsEndpoints
             return Results.Created($"/api/participants/{result.Id}", participantResponse);
         });
 
-        app.MapPut("/api/participants/{id}", (IPrizeCentralService service, UpdateParticipantRequest participant, int id) =>
+        app.MapPut("/api/participants/{id}", async (IPrizeCentralService service, UpdateParticipantRequest participant, int id) =>
         {
+
+            var participantDto = new UpdateParticipantDTO
+            {
+                Id = participant.Id,
+                FullName = participant.FullName,
+                Age = participant.Age,
+                City = participant.City,
+            };
+
+            var result = await service.UpdateParticipant(id, participantDto);
+
+            if (result.Type == ResultType.Conflict)
+                return Results.Conflict("Id in body do not match id in URL");
+
+            if (result.Type == ResultType.NotFound)
+                return Results.NotFound($"Participant with id {id} not found.");
+
+            if (result.DTO is null)
+                return Results.InternalServerError("Participant was empty");
+
+            return Results.Ok(FromServiceDtoToResponse(result.DTO));
 
         });
 
-        app.MapDelete("/api/paricipants/{id}", (IPrizeCentralService service, int id) =>
+        app.MapDelete("/api/paricipants/{id}", async (IPrizeCentralService service, int id) =>
         {
 
         });
