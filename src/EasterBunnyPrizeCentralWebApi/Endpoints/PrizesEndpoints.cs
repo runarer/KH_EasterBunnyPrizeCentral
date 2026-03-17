@@ -89,7 +89,7 @@ public static class PrizesEndpoints
 
         app.MapPost("/api/prizes/{id}/assign", async (IPrizeCentralService service, int id, AssignPrizeRequest assignPrizeRequest) =>
         {
-            var result = await service.AssignPrize(assignPrizeRequest.Prize, assignPrizeRequest.Participant);
+            var result = await service.AssignPrize(id, assignPrizeRequest.Participant);
 
             if (result.Type == ResultType.Conflict)
                 return Results.Conflict("Prize not in stock");
