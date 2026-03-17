@@ -96,6 +96,8 @@ public class PrizeCentralService(IPrizeCentralRepository repository) : IPrizeCen
         if (prizes.Count > 0)
             return new Result<ParticipantDTO>(ResultType.Conflict, null);
 
+        await _repository.DeleteParticipant(id);
+
         return new Result<ParticipantDTO>(ResultType.Ok, null);
     }
 
@@ -107,6 +109,8 @@ public class PrizeCentralService(IPrizeCentralRepository repository) : IPrizeCen
 
         if (prize.Status == PrizeStatus.Collected)
             return new Result<PrizeDTO>(ResultType.Conflict, null);
+
+        await _repository.DeletePrize(id);
 
         return new Result<PrizeDTO>(ResultType.Ok, null);
     }
