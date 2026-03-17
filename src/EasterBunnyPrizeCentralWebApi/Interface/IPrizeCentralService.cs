@@ -17,7 +17,7 @@ public interface IPrizeCentralService
     Task<ParticipantDTO> AddParticipant(AddParticipantDTO participant);
     Task<IReadOnlyList<ParticipantDTO>> GetParticipants(string? city = null, string? q = null);
     Task<Result<ParticipantDTO>> GetParticipant(int id);
-    Task<Result<ParticipantDTO>> UpdateParticipant(int id, AddParticipantDTO participant);
+    Task<Result<ParticipantDTO>> UpdateParticipant(int id, UpdateParticipantDTO participant);
     Task<Result<ParticipantDTO>> DeleteParticipant(int id);
 
 }

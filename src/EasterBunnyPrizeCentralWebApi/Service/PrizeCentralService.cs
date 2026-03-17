@@ -139,8 +139,11 @@ public class PrizeCentralService(IPrizeCentralRepository repository) : IPrizeCen
         throw new NotImplementedException();
     }
 
-    public async Task<Result<ParticipantDTO>> UpdateParticipant(int id, AddParticipantDTO update)
+    public async Task<Result<ParticipantDTO>> UpdateParticipant(int id, UpdateParticipantDTO update)
     {
+        if (id != update.Id)
+            return new Result<ParticipantDTO>(ResultType.Conflict, null);
+
         var participant = await _repository.GetParticipant(id);
         if (participant is null)
             return new Result<ParticipantDTO>(ResultType.NotFound, null);
