@@ -122,7 +122,8 @@ public class PrizeCentralService(IPrizeCentralRepository repository) : IPrizeCen
 
     public async Task<IReadOnlyList<ParticipantDTO>> GetParticipants(string? city = null, string? q = null)
     {
-        throw new NotImplementedException();
+        var participants = await _repository.GetParticipants(city, q);
+        return [.. participants.Select(FromModelToDTO)];
     }
 
     public async Task<Result<PrizeDTO>> GetPrize(int id)
@@ -136,7 +137,15 @@ public class PrizeCentralService(IPrizeCentralRepository repository) : IPrizeCen
 
     public async Task<Result<IReadOnlyList<PrizeDTO>>> GetPrizes(PrizeStatus? status = null, int? participantId = null, string? q = null)
     {
-        throw new NotImplementedException();
+        if (participantId is not null)
+        {
+            var participant = await _repository.GetParticipant(participantId.Value);
+            if (participant is null)
+                return new Result<IReadOnlyList<PrizeDTO>>(ResultType.NotFound, []);
+        }
+
+        var prizes = await _repository.GetPrizes(status, participantId, q);
+        return new Result<IReadOnlyList<PrizeDTO>>(ResultType.Ok, [.. prizes.Select(FromModelToDTO)]);
     }
 
     public async Task<Result<ParticipantDTO>> UpdateParticipant(int id, UpdateParticipantDTO update)
