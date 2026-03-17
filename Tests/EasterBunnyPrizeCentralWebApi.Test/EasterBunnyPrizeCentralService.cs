@@ -1,5 +1,5 @@
 
-using EasterBunnyPrizeCentralCore.Model;
+using EasterBunnyPrizeCentralWebApi.Model;
 using EasterBunnyPrizeCentralWebApi.Interface;
 using EasterBunnyPrizeCentralWebApi.Service;
 
@@ -236,6 +236,19 @@ public class EasterBunnyPrizeCentralService
         public async Task<IReadOnlyList<Prize>> GetParticipantPrizes(int id)
         {
             return [.. _prizes.Where(prize => prize.ParticipantId == id)];
+        }
+
+        public async Task<IReadOnlyList<Prize>> GetPrizes(PrizeStatus? status = null, int? participantId = null, string? q = null)
+        {
+            var query = _prizes.AsQueryable();
+
+            if (status is not null)
+                query = query.Where(prize => prize.Status == status);
+
+            if (q is not null)
+                query = query.Where(prize => prize.Name.Contains(q));
+
+            return [.. query];
         }
     }
 }
