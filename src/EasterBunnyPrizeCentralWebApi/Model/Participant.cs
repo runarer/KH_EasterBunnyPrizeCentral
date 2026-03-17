@@ -1,5 +1,5 @@
 
-namespace EasterBunnyPrizeCentralCore.Model;
+namespace EasterBunnyPrizeCentralWebApi.Model;
 
 public class Participant
 {
