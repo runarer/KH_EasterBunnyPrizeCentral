@@ -47,7 +47,7 @@ public class InMemoryRepository : IPrizeCentralRepository
     {
         var query = _participants.AsQueryable();
 
-        if (city is not null)
+        if (!string.IsNullOrWhiteSpace(city))
             query = query.Where(prize => prize.City == city);
 
         if (q is not null)
