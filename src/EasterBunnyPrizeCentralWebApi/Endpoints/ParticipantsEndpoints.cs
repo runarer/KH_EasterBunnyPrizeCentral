@@ -15,9 +15,20 @@ public static class ParticipantsEndpoints
 
         });
 
-        app.MapGet("/api/participants/{id}", (IPrizeCentralService service, int id) =>
+        app.MapGet("/api/participants/{id}", async (IPrizeCentralService service, int id) =>
         {
+            var result = await service.GetParticipant(id);
 
+            if (result.Type == ResultType.NotFound)
+                return Results.NotFound($"Participant with id {id} not found.");
+
+            if (result.Type == ResultType.Conflict)
+                return Results.Conflict("Unknown conflict occured!");
+
+            if (result.DTO is null)
+                return Results.InternalServerError("Participant was empty");
+
+            return Results.Ok(FromServiceDtoToResponse(result.DTO));
         });
 
         app.MapPost("/api/participants", async (IPrizeCentralService service, CreatePartcipantRequest participantRequest) =>
@@ -35,15 +46,7 @@ public static class ParticipantsEndpoints
             if (result is null)
                 return Results.InternalServerError("Participant was not added");
 
-            var participantResponse = new ParticipantResponse
-            {
-                Id = result.Id,
-                FullName = result.FullName,
-                Age = result.Age,
-                City = result.City,
-                CreatedAtUtc = result.CreatedAtUtc,
-                UpdatedAtUtc = result.UpdatedAtUtc,
-            };
+            var participantResponse = FromServiceDtoToResponse(result);
 
             return Results.Created($"/api/participants/{result.Id}", participantResponse);
         });
@@ -62,5 +65,18 @@ public static class ParticipantsEndpoints
         {
 
         });
+    }
+
+    private static ParticipantResponse FromServiceDtoToResponse(ParticipantDTO dto)
+    {
+        return new ParticipantResponse
+        {
+            Id = dto.Id,
+            FullName = dto.FullName,
+            Age = dto.Age,
+            City = dto.City,
+            CreatedAtUtc = dto.CreatedAtUtc,
+            UpdatedAtUtc = dto.UpdatedAtUtc,
+        };
     }
 }
