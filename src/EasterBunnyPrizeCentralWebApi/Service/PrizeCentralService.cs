@@ -12,7 +12,7 @@ public class PrizeCentralService(IPrizeCentralRepository repository) : IPrizeCen
     IPrizeCentralRepository _repository = repository;
     public async Task<ParticipantDTO> AddParticipant(AddParticipantDTO participant)
     {
-        var creationTime = TimeProvider.System.GetUtcNow();
+        var creationTime = DateTime.UtcNow;
         var newParticipant = new Participant
         {
             FullName = participant.FullName,
@@ -29,7 +29,7 @@ public class PrizeCentralService(IPrizeCentralRepository repository) : IPrizeCen
 
     public async Task<PrizeDTO> AddPrize(AddPrizeDTO prize)
     {
-        var creationTime = TimeProvider.System.GetUtcNow();
+        var creationTime = DateTime.UtcNow;
         var newPrize = new Prize
         {
             Name = prize.Name,
@@ -61,7 +61,7 @@ public class PrizeCentralService(IPrizeCentralRepository repository) : IPrizeCen
 
         prize.Status = PrizeStatus.Assigned;
         prize.ParticipantId = participant.Id;
-        prize.UpdatedAtUtc = TimeProvider.System.GetUtcNow();
+        prize.UpdatedAtUtc = DateTime.UtcNow;
 
         await _repository.Save();
 
@@ -79,7 +79,7 @@ public class PrizeCentralService(IPrizeCentralRepository repository) : IPrizeCen
             return new Result<PrizeDTO>(ResultType.Conflict, null);
 
         prize.Status = PrizeStatus.Collected;
-        prize.UpdatedAtUtc = TimeProvider.System.GetUtcNow();
+        prize.UpdatedAtUtc = DateTime.UtcNow;
 
         await _repository.Save();
 
@@ -113,7 +113,11 @@ public class PrizeCentralService(IPrizeCentralRepository repository) : IPrizeCen
 
     public async Task<Result<ParticipantDTO>> GetParticipant(int id)
     {
-        throw new NotImplementedException();
+        var participant = await _repository.GetParticipant(id);
+        if (participant is null)
+            return new Result<ParticipantDTO>(ResultType.NotFound, null);
+
+        return new Result<ParticipantDTO>(ResultType.Ok, FromModelToDTO(participant));
     }
 
     public async Task<IReadOnlyList<ParticipantDTO>> GetParticipants(string? city = null, string? q = null)
@@ -123,7 +127,11 @@ public class PrizeCentralService(IPrizeCentralRepository repository) : IPrizeCen
 
     public async Task<Result<PrizeDTO>> GetPrize(int id)
     {
-        throw new NotImplementedException();
+        var prize = await _repository.GetPrize(id);
+        if (prize is null)
+            return new Result<PrizeDTO>(ResultType.NotFound, null);
+
+        return new Result<PrizeDTO>(ResultType.Ok, FromModelToDTO(prize));
     }
 
     public async Task<IReadOnlyList<PrizeDTO>> GetPrizes(PrizeStatus? status = null, string? q = null)
@@ -131,14 +139,43 @@ public class PrizeCentralService(IPrizeCentralRepository repository) : IPrizeCen
         throw new NotImplementedException();
     }
 
-    public async Task<Result<ParticipantDTO>> UpdateParticipant(int id, AddParticipantDTO participant)
+    public async Task<Result<ParticipantDTO>> UpdateParticipant(int id, AddParticipantDTO update)
     {
-        throw new NotImplementedException();
+        var participant = await _repository.GetParticipant(id);
+        if (participant is null)
+            return new Result<ParticipantDTO>(ResultType.NotFound, null);
+
+        // Should I check individual if they are different before reassigning?
+        // Will this save instructions on the serverside?
+        if (participant.FullName != update.FullName || participant.Age != update.Age || participant.City != update.City)
+        {
+            participant.FullName = update.FullName;
+            participant.Age = update.Age;
+            participant.City = update.City;
+            participant.UpdatedAtUtc = DateTime.UtcNow;
+            await _repository.Save();
+        }
+
+        return new Result<ParticipantDTO>(ResultType.Ok, FromModelToDTO(participant));
     }
 
-    public async Task<Result<PrizeDTO>> UpdatePrize(int id, AddPrizeDTO prize)
+    public async Task<Result<PrizeDTO>> UpdatePrize(int id, AddPrizeDTO update)
     {
-        throw new NotImplementedException();
+        var prize = await _repository.GetPrize(id);
+        if (prize is null)
+            return new Result<PrizeDTO>(ResultType.NotFound, null);
+
+        // Should I check individual if they are different before reassigning?
+        // Will this save instructions on the serverside?
+        if (prize.Name != update.Name || prize.Value != update.Value)
+        {
+            prize.Name = update.Name;
+            prize.Value = update.Value;
+            prize.UpdatedAtUtc = DateTime.UtcNow;
+            await _repository.Save();
+        }
+
+        return new Result<PrizeDTO>(ResultType.Ok, FromModelToDTO(prize));
     }
 
     private ParticipantDTO FromModelToDTO(Participant participant)
