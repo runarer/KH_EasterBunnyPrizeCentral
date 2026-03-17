@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using EasterBunnyPrizeCentralWebApi.Endpoints;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -25,6 +26,7 @@ app.UseHttpsRedirection();
 
 app.MapHealthChecks("/health");
 
-
+app.MapParticipantsEndpoints();
+app.MapPrizesEndpoints();
 
 app.Run();
