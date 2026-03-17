@@ -217,6 +217,7 @@ public class PrizeCentralService(IPrizeCentralRepository repository) : IPrizeCen
             Name = prize.Name,
             Value = prize.Value,
             Status = prize.Status,
+            ParticipantId = prize.ParticipantId,
             CreatedAtUtc = prize.CreatedAtUtc,
             UpdatedAtUtc = prize.UpdatedAtUtc,
         };
