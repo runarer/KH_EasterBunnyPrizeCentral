@@ -134,7 +134,7 @@ public class PrizeCentralService(IPrizeCentralRepository repository) : IPrizeCen
         return new Result<PrizeDTO>(ResultType.Ok, FromModelToDTO(prize));
     }
 
-    public async Task<IReadOnlyList<PrizeDTO>> GetPrizes(PrizeStatus? status = null, string? q = null)
+    public async Task<Result<IReadOnlyList<PrizeDTO>>> GetPrizes(PrizeStatus? status = null, int? participantId = null, string? q = null)
     {
         throw new NotImplementedException();
     }

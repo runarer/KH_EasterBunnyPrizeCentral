@@ -1,5 +1,6 @@
 
 using EasterBunnyPrizeCentralWebApi.DTO.RequestResponse;
+using EasterBunnyPrizeCentralWebApi.DTO.Service;
 using EasterBunnyPrizeCentralWebApi.Interface;
 
 namespace EasterBunnyPrizeCentralWebApi.Endpoints;
@@ -8,7 +9,7 @@ public static class PrizesEndpoints
 {
     public static void MapPrizesEndpoints(this WebApplication app)
     {
-        app.MapGet("/api/prizes", (IPrizeCentralService service, string? status, string? q) =>
+        app.MapGet("/api/prizes", (IPrizeCentralService service, string? status, int? participantId, string? q) =>
         {
 
         });
@@ -38,4 +39,5 @@ public static class PrizesEndpoints
 
         });
     }
+
 }

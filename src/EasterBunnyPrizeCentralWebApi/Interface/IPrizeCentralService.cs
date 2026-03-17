@@ -7,7 +7,7 @@ namespace EasterBunnyPrizeCentralWebApi.Interface;
 public interface IPrizeCentralService
 {
     Task<PrizeDTO> AddPrize(AddPrizeDTO prize);
-    Task<IReadOnlyList<PrizeDTO>> GetPrizes(PrizeStatus? status = null, string? q = null);
+    Task<Result<IReadOnlyList<PrizeDTO>>> GetPrizes(PrizeStatus? status = null, int? participantId = null, string? q = null);
     Task<Result<PrizeDTO>> GetPrize(int id);
     Task<Result<PrizeDTO>> UpdatePrize(int id, AddPrizeDTO prize);
     Task<Result<PrizeDTO>> AssignPrize(int prizeId, int participantId);
@@ -19,7 +19,6 @@ public interface IPrizeCentralService
     Task<Result<ParticipantDTO>> GetParticipant(int id);
     Task<Result<ParticipantDTO>> UpdateParticipant(int id, UpdateParticipantDTO participant);
     Task<Result<ParticipantDTO>> DeleteParticipant(int id);
-
 }
 
 public record Result<T>(ResultType Type, T? DTO);

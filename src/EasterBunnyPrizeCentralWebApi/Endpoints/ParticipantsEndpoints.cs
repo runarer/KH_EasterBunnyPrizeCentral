@@ -13,7 +13,7 @@ public static class ParticipantsEndpoints
         {
             var participants = await service.GetParticipants(city, q);
 
-            return Results.Ok(participants.Select(FromServiceDtoToResponse).ToList());
+            return Results.Ok(participants.Select(DtoConverters.FromServiceDtoToResponse).ToList());
         });
 
         app.MapGet("/api/participants/{id}", async (IPrizeCentralService service, int id) =>
@@ -29,7 +29,7 @@ public static class ParticipantsEndpoints
             if (result.DTO is null)
                 return Results.InternalServerError("Participant was empty");
 
-            return Results.Ok(FromServiceDtoToResponse(result.DTO));
+            return Results.Ok(DtoConverters.FromServiceDtoToResponse(result.DTO));
         });
 
         app.MapPost("/api/participants", async (IPrizeCentralService service, CreatePartcipantRequest participantRequest) =>
@@ -47,7 +47,7 @@ public static class ParticipantsEndpoints
             if (result is null)
                 return Results.InternalServerError("Participant was not added");
 
-            var participantResponse = FromServiceDtoToResponse(result);
+            var participantResponse = DtoConverters.FromServiceDtoToResponse(result);
 
             return Results.Created($"/api/participants/{result.Id}", participantResponse);
         });
@@ -74,31 +74,32 @@ public static class ParticipantsEndpoints
             if (result.DTO is null)
                 return Results.InternalServerError("Participant was empty");
 
-            return Results.Ok(FromServiceDtoToResponse(result.DTO));
+            return Results.Ok(DtoConverters.FromServiceDtoToResponse(result.DTO));
 
         });
 
         app.MapDelete("/api/paricipants/{id}", async (IPrizeCentralService service, int id) =>
         {
+            var result = await service.DeleteParticipant(id);
+
+            if (result.Type == ResultType.NotFound)
+                return Results.NotFound($"Participant with id {id} not found.");
+
+            if (result.Type == ResultType.Conflict)
+                return Results.Conflict("Participant could not be deleted.");
+
+            return Results.NoContent();
 
         });
 
-        app.MapGet("/api/participants/{id}/prizes", (IPrizeCentralService service, int id) =>
+        app.MapGet("/api/participants/{id}/prizes", async (IPrizeCentralService service, int id) =>
         {
+            var result = await service.GetPrizes(null, id, null);
 
+            if (result.Type == ResultType.NotFound)
+                return Results.NotFound($"Participant with id {id} not found.");
+
+            return Results.Ok(result.DTO!.Select(prize => DtoConverters.FromServiceDtoToResponse(prize)).ToList());
         });
-    }
-
-    private static ParticipantResponse FromServiceDtoToResponse(ParticipantDTO dto)
-    {
-        return new ParticipantResponse
-        {
-            Id = dto.Id,
-            FullName = dto.FullName,
-            Age = dto.Age,
-            City = dto.City,
-            CreatedAtUtc = dto.CreatedAtUtc,
-            UpdatedAtUtc = dto.UpdatedAtUtc,
-        };
     }
 }
