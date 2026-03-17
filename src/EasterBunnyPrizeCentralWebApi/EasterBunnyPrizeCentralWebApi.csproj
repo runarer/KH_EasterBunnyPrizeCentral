@@ -12,10 +12,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\EasterBunnyPrizeCentralCore\EasterBunnyPrizeCentralCore.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
     <Folder Include="Endpoints\" />
     <Folder Include="Repository\" />
     <Folder Include="Service\" />
