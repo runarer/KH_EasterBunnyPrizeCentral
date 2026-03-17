@@ -96,9 +96,4 @@ public class InMemoryRepository : IPrizeCentralRepository
         return _prizes[id];
     }
     public async Task Save() { }
-
-    public async Task<IReadOnlyList<Prize>> GetParticipantPrizes(int id)
-    {
-        return [.. _prizes.Where(prize => prize.ParticipantId == id)];
-    }
 }
