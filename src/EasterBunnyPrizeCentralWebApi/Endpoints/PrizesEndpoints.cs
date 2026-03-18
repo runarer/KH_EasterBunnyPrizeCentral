@@ -81,8 +81,6 @@ public static class PrizesEndpoints
             if (result.Type == ResultType.Conflict)
                 return Results.Conflict("Prize can be deleted since it's collected.");
 
-            if (result.DTO is null)
-                return Results.InternalServerError("Prize was empty");
             return Results.NoContent();
 
         });
