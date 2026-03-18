@@ -70,6 +70,9 @@ public class InMemoryRepository : IPrizeCentralRepository
         if (status is not null)
             query = query.Where(prize => prize.Status == status);
 
+        if (participantId is not null)
+            query = query.Where(prize => prize.ParticipantId == participantId);
+
         if (q is not null)
             query = query.Where(prize => prize.Name.Contains(q));
 
