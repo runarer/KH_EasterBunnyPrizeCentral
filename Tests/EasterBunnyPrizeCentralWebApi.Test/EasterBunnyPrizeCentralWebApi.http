@@ -1,20 +1,22 @@
 @HostAddress = http://localhost:5006/api
 
 ### Add a participant
+# @name participant_1
 POST {{HostAddress}}/participants
+Content-Type: application/json
 
 {
-    "fullName" : "Kari Nordmann",
-    "age" : "12",
-    "city" : "Trondheim"
+    "FullName" : "Kari Nordmann",
+    "Age" : "12",
+    "City" : "Trondheim"
 }
 
-> {%
-  client.global.set("participan1tId", response.body.id);
-%}
+
 
 ### Add another participant
+# @name participant_2
 POST {{HostAddress}}/participants
+Content-Type: application/json
 
 {
     "fullName" : "Ola Nordmann",
@@ -22,12 +24,10 @@ POST {{HostAddress}}/participants
     "city" : "Trondheim"
 }
 
-> {%
-  client.global.set("participant2Id", response.body.id);
-%}
 
 
 ### Add a prize
+# @name prize_1
 POST {{HostAddress}}/prizes
 Content-Type: application/json
 
@@ -36,44 +36,61 @@ Content-Type: application/json
     "value" : "199.00"
 }
 
-> {%
-  client.global.set("prizeId", response.body.id);
-%}
-
-### Assign a prize to participant, second time should give 409
-POST {{HostAddress}}/{{$prizeId}}/assign
+### Add a second prize to delete
+# @name prize_2
+POST {{HostAddress}}/prizes
 Content-Type: application/json
 
 {
-    "participantId" : {{$participant1Id}}
+    "name" : "Påskeegg XL",
+    "value" : "199.00"
+}
+
+
+### Assign a prize to participant, second time should give 409
+POST {{HostAddress}}/prizes/{{prize_1.response.body.id}}/assign
+Content-Type: application/json
+
+{
+    "participant" : {{participant_2.response.body.id}}
 }
 
 ### Assign a prize to non-exsisting participant, should give 404
-POST {{HostAddress}}/{{$prizeId}}/assign
+POST {{HostAddress}}/prizes/{{prize_1.response.body.id}}/assign
 Content-Type: application/json
 
 {
-    "participantId" : "1243"
+    "participant" : "1243"
 }
 
 ### Assign a non-existing prize to participant, should give 404
-POST {{HostAddress}}/1234/assign
+POST {{HostAddress}}/prizes/1234/assign
 Content-Type: application/json
 
 {
-    "participantId" : {{$participant1Id}}
+    "participant" : {{participant_2.response.body.id}}
 }
 
 ### Collect a prize, second time should give 409
-POST {{HostAddress}}/{{$prizeId}}/collect
+POST {{HostAddress}}/prizes/{{participant_1.response.body.id}}/collect
 Content-Type: application/json
 
 {
-    "participantId" : {{$participant1Id}}
+    "participant" : {{participant_2.response.body.id}}
 }
 
 ### Conflict, 409
-DELETE {{HostAddress}}/participants/{{$participant1Id}}
+DELETE {{HostAddress}}/participants/{{participant_1.response.body.id}}
 
 ### NoContent, 204
-DELETE {{HostAddress}}/participants/{{$participant2Id}}
+DELETE {{HostAddress}}/participants/{{participant_2.response.body.id}}
+
+
+### Delete non excisting prize -> 404
+DELETE {{HostAddress}}/prizes/123
+
+### Delete collected prize -> 409
+DELETE {{HostAddress}}/prizes/{{prize_1.response.body.id}}
+
+### Delete collected prize -> 204
+DELETE {{HostAddress}}/prizes/{{prize_2.response.body.id}}
