@@ -78,7 +78,7 @@ public static class ParticipantsEndpoints
 
         });
 
-        app.MapDelete("/api/paricipants/{id}", async (IPrizeCentralService service, int id) =>
+        app.MapDelete("/api/participants/{id}", async (IPrizeCentralService service, int id) =>
         {
             var result = await service.DeleteParticipant(id);
 
