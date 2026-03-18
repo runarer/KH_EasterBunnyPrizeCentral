@@ -197,6 +197,35 @@ public class PrizeCentralService(IPrizeCentralRepository repository) : IPrizeCen
         return new Result<PrizeDTO>(ResultType.Ok, FromModelToDTO(prize));
     }
 
+    public async Task<StatisticsDTO> GetStatistics()
+    {
+        var prizes = await _repository.GetPrizes();
+
+        return prizes.Aggregate(new
+        {
+            InStock = 0,
+            Assigned = 0,
+            Collected = 0,
+            TotalValue = 0M
+        },
+        (stat, prize) => new
+        {
+            InStock = stat.InStock + (prize.Status == PrizeStatus.InStock ? 1 : 0),
+            Assigned = stat.Assigned + (prize.Status == PrizeStatus.Assigned ? 1 : 0),
+            Collected = stat.Collected + (prize.Status == PrizeStatus.Collected ? 1 : 0),
+            TotalValue = stat.TotalValue + prize.Value,
+        },
+        (stats) => new StatisticsDTO
+        {
+            TotalPrizes = stats.InStock + stats.Assigned + stats.Collected,
+            InStock = stats.InStock,
+            Assigned = stats.Assigned,
+            Collected = stats.Collected,
+            TotalValue = stats.TotalValue,
+            AverageValue = stats.TotalValue / (stats.InStock + stats.Assigned + stats.Collected),
+        });
+    }
+
     private ParticipantDTO FromModelToDTO(Participant participant)
     {
         return new ParticipantDTO

@@ -116,6 +116,21 @@ public static class PrizesEndpoints
 
             return Results.Ok(DtoConverters.FromServiceDtoToResponse(result.DTO));
         });
+
+        app.MapGet("/api/prizes/statistics", async (IPrizeCentralService service) =>
+        {
+            var stats = await service.GetStatistics();
+
+            return Results.Ok(new StatisticsResponse
+            {
+                TotalPrizes = stats.TotalPrizes,
+                InStock = stats.InStock,
+                Assigned = stats.Assigned,
+                Collected = stats.Collected,
+                TotalValue = stats.TotalValue,
+                AverageValue = stats.AverageValue,
+            });
+        });
     }
 
 }

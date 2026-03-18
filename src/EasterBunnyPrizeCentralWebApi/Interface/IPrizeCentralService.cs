@@ -13,6 +13,7 @@ public interface IPrizeCentralService
     Task<Result<PrizeDTO>> AssignPrize(int prizeId, int participantId);
     Task<Result<PrizeDTO>> CollectPrize(int id);
     Task<Result<PrizeDTO>> DeletePrize(int id);
+    Task<StatisticsDTO> GetStatistics();
 
     Task<ParticipantDTO> AddParticipant(AddParticipantDTO participant);
     Task<IReadOnlyList<ParticipantDTO>> GetParticipants(string? city = null, string? q = null);
