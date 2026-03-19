@@ -73,8 +73,6 @@ public static class ParticipantsEndpoints
         {
             var result = await service.GetPrizes(null, id, null);
 
-
-
             return Results.Ok(result.Select(prize => DtoConverters.FromServiceDtoToResponse(prize)).ToList());
         });
     }

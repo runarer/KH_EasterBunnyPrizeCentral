@@ -10,12 +10,13 @@ public class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger) : IE
     {
         var problemDetails = new ProblemDetails
         {
-            Instance = httpContext.Request.Path
+
         };
         if (exception is BaseException ex)
         {
             httpContext.Response.StatusCode = (int)ex.StatusCode;
-            problemDetails.Title = ex.Message;
+            problemDetails.Title = ex.Error;
+            problemDetails.Detail = ex.Message;
         }
         else
         {
@@ -23,7 +24,7 @@ public class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger) : IE
         }
         logger.LogError("{problemDetailsTitle}", problemDetails.Title);
         problemDetails.Status = httpContext.Response.StatusCode;
-        await httpContext.Response.WriteAsJsonAsync(problemDetails);
+        await httpContext.Response.WriteAsJsonAsync(problemDetails, cancellationToken);
         return true;
     }
 }

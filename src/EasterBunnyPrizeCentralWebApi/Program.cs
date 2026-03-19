@@ -41,8 +41,6 @@ if (app.Environment.IsDevelopment())
 
 app.UseExceptionHandler();
 
-//app.UseHttpsRedirection();
-
 app.MapHealthChecks("/health");
 
 app.UseHttpLogging();
