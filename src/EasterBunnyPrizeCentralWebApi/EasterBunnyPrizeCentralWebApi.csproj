@@ -19,6 +19,7 @@
   <ItemGroup>
     <Folder Include="Endpoints\" />
     <Folder Include="Exceptions\" />
+    <Folder Include="Exceptions\Handlers\" />
     <Folder Include="Repository\" />
     <Folder Include="Service\" />
   </ItemGroup>

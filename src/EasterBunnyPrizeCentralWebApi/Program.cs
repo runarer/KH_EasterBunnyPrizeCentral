@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using EasterBunnyPrizeCentralWebApi.Endpoints;
+using EasterBunnyPrizeCentralWebApi.Exceptions.Handlers;
 using EasterBunnyPrizeCentralWebApi.Interface;
 using EasterBunnyPrizeCentralWebApi.Repository;
 using EasterBunnyPrizeCentralWebApi.Service;
@@ -9,7 +10,11 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddHttpLogging();
 builder.Services.AddOpenApi();
+
+
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
+
 builder.Services.AddValidation();
 builder.Services.AddHealthChecks();
 
@@ -34,7 +39,9 @@ if (app.Environment.IsDevelopment())
     app.MapScalarApiReference();
 }
 
-app.UseHttpsRedirection();
+app.UseExceptionHandler();
+
+//app.UseHttpsRedirection();
 
 app.MapHealthChecks("/health");
 
