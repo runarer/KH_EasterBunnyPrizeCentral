@@ -79,24 +79,24 @@ public class InMemoryRepository : IPrizeCentralRepository
         return [.. query];
     }
 
-    public async Task<Participant?> UpdateParticipant(int id, Participant participant)
-    {
-        if (id < 0 || id >= _participants.Count)
-            return null;
+    // public async Task<Participant?> UpdateParticipant(int id, Participant participant)
+    // {
+    //     if (id < 0 || id >= _participants.Count)
+    //         return null;
 
-        _participants[id] = participant;
+    //     _participants[id] = participant;
 
-        return _participants[id];
-    }
+    //     return _participants[id];
+    // }
 
-    public async Task<Prize?> UpdatePrize(int id, Prize prize)
-    {
-        if (id < 0 || id >= _participants.Count)
-            return null;
+    // public async Task<Prize?> UpdatePrize(int id, Prize prize)
+    // {
+    //     if (id < 0 || id >= _participants.Count)
+    //         return null;
 
-        _prizes[id] = prize;
+    //     _prizes[id] = prize;
 
-        return _prizes[id];
-    }
+    //     return _prizes[id];
+    // }
     public async Task Save() { }
 }
