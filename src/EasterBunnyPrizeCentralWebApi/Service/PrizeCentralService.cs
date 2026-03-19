@@ -3,13 +3,14 @@
 using EasterBunnyPrizeCentralWebApi.Model;
 using EasterBunnyPrizeCentralWebApi.DTO.Service;
 using EasterBunnyPrizeCentralWebApi.Interface;
+using EasterBunnyPrizeCentralWebApi.Exceptions;
 
 namespace EasterBunnyPrizeCentralWebApi.Service;
 
 public class PrizeCentralService(IPrizeCentralRepository repository) : IPrizeCentralService
 {
 
-    IPrizeCentralRepository _repository = repository;
+    private readonly IPrizeCentralRepository _repository = repository;
     public async Task<ParticipantDTO> AddParticipant(AddParticipantDTO participant)
     {
         var creationTime = DateTime.UtcNow;
@@ -46,16 +47,14 @@ public class PrizeCentralService(IPrizeCentralRepository repository) : IPrizeCen
 
     public async Task<PrizeDTO> AssignPrize(int prizeId, int participantId)
     {
-        var prize = await _repository.GetPrize(prizeId);
-        // if (prize is null)
-        //     return new PrizeDTO(ResultType.NotFound, null);
+        var prize = await _repository.GetPrize(prizeId)
+            ?? throw new PrizeNotFoundException(prizeId);
 
-        var participant = await _repository.GetParticipant(participantId);
-        // if (participant is null)
-        //     return new PrizeDTO(ResultType.NotFound, null);
+        var participant = await _repository.GetParticipant(participantId)
+            ?? throw new ParticipantNotFoundException(participantId);
 
-        // if (prize.Status != PrizeStatus.InStock)
-        //     return new PrizeDTO(ResultType.Conflict, null);
+        if (prize.Status != PrizeStatus.InStock)
+            throw new ConflictException("Prize not in stock.");
 
         prize.Status = PrizeStatus.Assigned;
         prize.ParticipantId = participant.Id;
@@ -69,12 +68,10 @@ public class PrizeCentralService(IPrizeCentralRepository repository) : IPrizeCen
 
     public async Task<PrizeDTO> CollectPrize(int id)
     {
-        var prize = await _repository.GetPrize(id);
-        // if (prize is null)
-        //     return new PrizeDTO(ResultType.NotFound, null);
+        var prize = await _repository.GetPrize(id) ?? throw new PrizeNotFoundException(id);
 
-        // if (prize.Status != PrizeStatus.Assigned)
-        //     return new PrizeDTO(ResultType.Conflict, null);
+        if (prize.Status != PrizeStatus.Assigned)
+            throw new ConflictException("Prize is not assigned so it can't be collected.");
 
         prize.Status = PrizeStatus.Collected;
         prize.UpdatedAtUtc = DateTime.UtcNow;
@@ -86,34 +83,28 @@ public class PrizeCentralService(IPrizeCentralRepository repository) : IPrizeCen
 
     public async Task DeleteParticipant(int id)
     {
-        var participant = await _repository.GetParticipant(id);
-        // if (participant is null)
-        //     return new ParticipantDTO(ResultType.NotFound, null);
+        _ = await _repository.GetParticipant(id) ?? throw new ParticipantNotFoundException(id);
 
         var prizes = await _repository.GetPrizes(null, id, null);
-        // if (prizes.Count > 0)
-        //     return new ParticipantDTO(ResultType.Conflict, null);
+        if (prizes.Count > 0)
+            throw new ConflictException("Participants got some prizes and can't be deleted.");
 
         await _repository.DeleteParticipant(id);
     }
 
     public async Task DeletePrize(int id)
     {
-        var prize = await _repository.GetPrize(id);
-        // if (prize is null)
-        //     return new PrizeDTO(ResultType.NotFound, null);
+        var prize = await _repository.GetPrize(id) ?? throw new PrizeNotFoundException(id);
 
-        // if (prize.Status == PrizeStatus.Collected)
-        //     return new PrizeDTO(ResultType.Conflict, null);
+        if (prize.Status == PrizeStatus.Collected)
+            throw new ConflictException($"Prize with id {id} got status {prize.Status} and can't be deleted");
 
         await _repository.DeletePrize(id);
     }
 
     public async Task<ParticipantDTO> GetParticipant(int id)
     {
-        var participant = await _repository.GetParticipant(id);
-        // if (participant is null)
-        //     return new ParticipantDTO(ResultType.NotFound, null);
+        var participant = await _repository.GetParticipant(id) ?? throw new ParticipantNotFoundException(id);
 
         return FromModelToDTO(participant);
     }
@@ -126,9 +117,7 @@ public class PrizeCentralService(IPrizeCentralRepository repository) : IPrizeCen
 
     public async Task<PrizeDTO> GetPrize(int id)
     {
-        var prize = await _repository.GetPrize(id);
-        // if (prize is null)
-        //     return new PrizeDTO(ResultType.NotFound, null);
+        var prize = await _repository.GetPrize(id) ?? throw new PrizeNotFoundException(id);
 
         return FromModelToDTO(prize);
     }
@@ -136,11 +125,8 @@ public class PrizeCentralService(IPrizeCentralRepository repository) : IPrizeCen
     public async Task<IReadOnlyList<PrizeDTO>> GetPrizes(PrizeStatus? status = null, int? participantId = null, string? q = null)
     {
         if (participantId is not null)
-        {
-            var participant = await _repository.GetParticipant(participantId.Value);
-            // if (participant is null)
-            //     return new Result<IReadOnlyList<PrizeDTO>>(ResultType.NotFound, []);
-        }
+            _ = await _repository.GetParticipant(participantId.Value) ?? throw new ParticipantNotFoundException(participantId.Value);
+
 
         var prizes = await _repository.GetPrizes(status, participantId, q);
         return [.. prizes.Select(FromModelToDTO)];
@@ -148,12 +134,10 @@ public class PrizeCentralService(IPrizeCentralRepository repository) : IPrizeCen
 
     public async Task<ParticipantDTO> UpdateParticipant(int id, UpdateParticipantDTO update)
     {
-        // if (id != update.Id)
-        //     return new ParticipantDTO(ResultType.Conflict, null);
+        if (id != update.Id)
+            throw new ConflictException($"Id {id} in query did not match id {update.Id} in body.");
 
-        var participant = await _repository.GetParticipant(id);
-        // if (participant is null)
-        //     return new ParticipantDTO(ResultType.NotFound, null);
+        var participant = await _repository.GetParticipant(id) ?? throw new ParticipantNotFoundException(id);
 
         // Should I check individual if they are different before reassigning?
         // Will this save instructions on the serverside?
@@ -171,15 +155,11 @@ public class PrizeCentralService(IPrizeCentralRepository repository) : IPrizeCen
 
     public async Task<PrizeDTO> UpdatePrize(int id, UpdatePrizeDTO update)
     {
-        // if (id != update.Id)
-        //     return new PrizeDTO(ResultType.Conflict, null);
+        if (id != update.Id)
+            throw new ConflictException($"Id {id} in query did not match id {update.Id} in body.");
 
-        var prize = await _repository.GetPrize(id);
-        // if (prize is null)
-        //     return new PrizeDTO(ResultType.NotFound, null);
+        var prize = await _repository.GetPrize(id) ?? throw new PrizeNotFoundException(id);
 
-        // Should I check individual if they are different before reassigning?
-        // Will this save instructions on the serverside?
         if (prize.Name != update.Name || prize.Value != update.Value)
         {
             prize.Name = update.Name;
