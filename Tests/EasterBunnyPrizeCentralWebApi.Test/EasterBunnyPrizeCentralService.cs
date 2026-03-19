@@ -2,13 +2,14 @@
 using EasterBunnyPrizeCentralWebApi.Model;
 using EasterBunnyPrizeCentralWebApi.Interface;
 using EasterBunnyPrizeCentralWebApi.Service;
+using EasterBunnyPrizeCentralWebApi.Exceptions;
 
 namespace EasterBunnyPrizeCentralWebApi.Test;
 
 public class EasterBunnyPrizeCentralService
 {
     [Fact]
-    public async Task AssignPrize_AssignPrizeThatsInStock_ReturnOkAndThePrizeWithUpdatedStatus()
+    public async Task AssignPrize_AssignPrizeThatsInStock_ReturnThePrizeWithUpdatedStatus()
     {
         // Add prize
         IPrizeCentralRepository repository = new InMemoryRepository();
@@ -22,14 +23,14 @@ public class EasterBunnyPrizeCentralService
         var result = await service.AssignPrize(addedPrize.Id, addedParticipant.Id);
 
         // Assure returned prize and Ok
-        Assert.Equal(ResultType.Ok, result.Type);
-        Assert.NotNull(result.DTO);
-        Assert.Equal(prize.Name, result.DTO.Name);
-        Assert.Equal(prize.Value, result.DTO.Value);
+        Assert.NotNull(result);
+        Assert.Equal(PrizeStatus.Assigned, result.Status);
+        Assert.Equal(prize.Name, result.Name);
+        Assert.Equal(prize.Value, result.Value);
     }
 
     [Fact]
-    public async Task AssignPrize_AssignPrizeThatsAlreadyAssigned_ReturnConflict()
+    public async Task AssignPrize_AssignPrizeThatsAlreadyAssigned_ThrowConflict()
     {
         IPrizeCentralRepository repository = new InMemoryRepository();
         IPrizeCentralService service = new PrizeCentralService(repository);
@@ -40,15 +41,14 @@ public class EasterBunnyPrizeCentralService
         await service.AssignPrize(addedPrize.Id, addedParticipant.Id);
 
         // Assign prize second time
-        var result = await service.AssignPrize(addedPrize.Id, addedParticipant.Id);
+        // var result = await service.AssignPrize(addedPrize.Id, addedParticipant.Id);
 
-        // Assure return Conflict
-        Assert.Equal(ResultType.Conflict, result.Type);
-        Assert.Null(result.DTO);
+        // Assure throws ConflictException
+        await Assert.ThrowsAsync<ConflictException>(async () => await service.AssignPrize(addedPrize.Id, addedParticipant.Id));
     }
 
     [Fact]
-    public async Task AssignPrize_AssignPrizeThatsCollected_ReturnConflict()
+    public async Task AssignPrize_AssignPrizeThatsCollected_ThrowsConflict()
     {
         IPrizeCentralRepository repository = new InMemoryRepository();
         IPrizeCentralService service = new PrizeCentralService(repository);
@@ -60,15 +60,14 @@ public class EasterBunnyPrizeCentralService
         await service.CollectPrize(addedPrize.Id);
 
         // Assign prize
-        var result = await service.AssignPrize(addedPrize.Id, addedParticipant.Id);
+        // var result = await service.AssignPrize(addedPrize.Id, addedParticipant.Id);
 
         // Assure return Conflict
-        Assert.Equal(ResultType.Conflict, result.Type);
-        Assert.Null(result.DTO);
+        await Assert.ThrowsAsync<ConflictException>(async () => await service.AssignPrize(addedPrize.Id, addedParticipant.Id));
     }
 
     [Fact]
-    public async Task CollectPrize_CollectPrizeThatsAssigned_ReturnOk()
+    public async Task CollectPrize_CollectPrizeThatsAssigned_ReturnPrizeWithCollectedAsStatus()
     {
         // Add prize
         IPrizeCentralRepository repository = new InMemoryRepository();
@@ -83,14 +82,14 @@ public class EasterBunnyPrizeCentralService
         var result = await service.CollectPrize(addedPrize.Id);
 
         // Assure returned prize and Ok
-        Assert.Equal(ResultType.Ok, result.Type);
-        Assert.NotNull(result.DTO);
-        Assert.Equal(prize.Name, result.DTO.Name);
-        Assert.Equal(prize.Value, result.DTO.Value);
+        Assert.NotNull(result);
+        Assert.Equal(PrizeStatus.Collected, result.Status);
+        Assert.Equal(prize.Name, result.Name);
+        Assert.Equal(prize.Value, result.Value);
     }
 
     [Fact]
-    public async Task CollectPrize_CollectPrizeThatsInStock_ReturnConflict()
+    public async Task CollectPrize_CollectPrizeThatsInStock_ThrowsConflict()
     {
         // Add prize
         IPrizeCentralRepository repository = new InMemoryRepository();
@@ -101,15 +100,29 @@ public class EasterBunnyPrizeCentralService
         var addedPrize = await repository.AddPrize(prize);
 
         // Collect prize, not assigned
-        var result = await service.CollectPrize(addedPrize.Id);
+        await Assert.ThrowsAsync<ConflictException>(async () => await service.CollectPrize(addedPrize.Id));
 
-        // Assure return Conflict
-        Assert.Equal(ResultType.Conflict, result.Type);
-        Assert.Null(result.DTO);
     }
 
     [Fact]
-    public async Task CollectPrize_CollectPrizeThatsCollected_ReturnConflict()
+    public async Task CollectPrize_CollectPrizeThatsCollected_ThrowsConflict()
+    {
+        // Add prize
+        IPrizeCentralRepository repository = new InMemoryRepository();
+        IPrizeCentralService service = new PrizeCentralService(repository);
+        var prize = new Prize { Name = "Test Prize Item", Value = 12.99M, };
+        var addedPrize = await repository.AddPrize(prize);
+        var participant = new Participant { FullName = "Test Participant", Age = 12, City = "Test City" };
+        var addedParticipant = await repository.AddParticipant(participant);
+        await service.AssignPrize(addedPrize.Id, addedParticipant.Id);
+        await service.CollectPrize(addedPrize.Id);
+
+        // Collect prize, already collected, throw
+        await Assert.ThrowsAsync<ConflictException>(async () => await service.CollectPrize(addedPrize.Id));
+    }
+
+    [Fact]
+    public async Task DeletePrize_DeleteAPrizeThatsCollected_ThrowsConflict()
     {
         // Add prize
         IPrizeCentralRepository repository = new InMemoryRepository();
@@ -122,36 +135,12 @@ public class EasterBunnyPrizeCentralService
         await service.CollectPrize(addedPrize.Id);
 
         // Collect prize, already collected
-        var result = await service.CollectPrize(addedPrize.Id);
+        await Assert.ThrowsAsync<ConflictException>(async () => await service.DeletePrize(addedPrize.Id));
 
-        // Assure return Conflict
-        Assert.Equal(ResultType.Conflict, result.Type);
-        Assert.Null(result.DTO);
     }
 
     [Fact]
-    public async Task DeletePrize_DeleteAPrizeThatsCollected_ReturnConflict()
-    {
-        // Add prize
-        IPrizeCentralRepository repository = new InMemoryRepository();
-        IPrizeCentralService service = new PrizeCentralService(repository);
-        var prize = new Prize { Name = "Test Prize Item", Value = 12.99M, };
-        var addedPrize = await repository.AddPrize(prize);
-        var participant = new Participant { FullName = "Test Participant", Age = 12, City = "Test City" };
-        var addedParticipant = await repository.AddParticipant(participant);
-        await service.AssignPrize(addedPrize.Id, addedParticipant.Id);
-        await service.CollectPrize(addedPrize.Id);
-
-        // Collect prize, already collected
-        var result = await service.DeletePrize(addedPrize.Id);
-
-        // Assure return Conflict
-        Assert.Equal(ResultType.Conflict, result.Type);
-        Assert.Null(result.DTO);
-    }
-
-    [Fact]
-    public async Task DeleteParticipant_DeleteParticipantWithAnAssignedPrize_ReturnConflict()
+    public async Task DeleteParticipant_DeleteParticipantWithAnAssignedPrize_ThrowsConflict()
     {
         // Add prize
         IPrizeCentralRepository repository = new InMemoryRepository();
@@ -163,11 +152,7 @@ public class EasterBunnyPrizeCentralService
         await service.AssignPrize(addedPrize.Id, addedParticipant.Id);
 
         // Collect prize, already collected
-        var result = await service.DeleteParticipant(addedPrize.Id);
-
-        // Assure return Conflict
-        Assert.Equal(ResultType.Conflict, result.Type);
-        Assert.Null(result.DTO);
+        await Assert.ThrowsAsync<ConflictException>(async () => await service.DeleteParticipant(addedPrize.Id));
     }
 
     private class InMemoryRepository : IPrizeCentralRepository
