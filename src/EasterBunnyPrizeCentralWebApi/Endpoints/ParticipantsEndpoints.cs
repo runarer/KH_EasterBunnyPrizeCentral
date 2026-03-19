@@ -20,16 +20,7 @@ public static class ParticipantsEndpoints
         {
             var result = await service.GetParticipant(id);
 
-            if (result.Type == ResultType.NotFound)
-                return Results.NotFound($"Participant with id {id} not found.");
-
-            if (result.Type == ResultType.Conflict)
-                return Results.Conflict("Unknown conflict occured!");
-
-            if (result.DTO is null)
-                return Results.InternalServerError("Participant was empty");
-
-            return Results.Ok(DtoConverters.FromServiceDtoToResponse(result.DTO));
+            return Results.Ok(DtoConverters.FromServiceDtoToResponse(result));
         });
 
         app.MapPost("/api/participants", async (IPrizeCentralService service, CreatePartcipantRequest participantRequest) =>
@@ -65,41 +56,26 @@ public static class ParticipantsEndpoints
 
             var result = await service.UpdateParticipant(id, participantDto);
 
-            if (result.Type == ResultType.Conflict)
-                return Results.Conflict("Id in body do not match id in URL");
 
-            if (result.Type == ResultType.NotFound)
-                return Results.NotFound($"Participant with id {id} not found.");
 
-            if (result.DTO is null)
-                return Results.InternalServerError("Participant was empty");
-
-            return Results.Ok(DtoConverters.FromServiceDtoToResponse(result.DTO));
+            return Results.Ok(DtoConverters.FromServiceDtoToResponse(result));
 
         });
 
         app.MapDelete("/api/participants/{id}", async (IPrizeCentralService service, int id) =>
         {
-            var result = await service.DeleteParticipant(id);
-
-            if (result.Type == ResultType.NotFound)
-                return Results.NotFound($"Participant with id {id} not found.");
-
-            if (result.Type == ResultType.Conflict)
-                return Results.Conflict("Participant could not be deleted.");
+            await service.DeleteParticipant(id);
 
             return Results.NoContent();
-
         });
 
         app.MapGet("/api/participants/{id}/prizes", async (IPrizeCentralService service, int id) =>
         {
             var result = await service.GetPrizes(null, id, null);
 
-            if (result.Type == ResultType.NotFound)
-                return Results.NotFound($"Participant with id {id} not found.");
 
-            return Results.Ok(result.DTO!.Select(prize => DtoConverters.FromServiceDtoToResponse(prize)).ToList());
+
+            return Results.Ok(result.Select(prize => DtoConverters.FromServiceDtoToResponse(prize)).ToList());
         });
     }
 }

@@ -14,10 +14,7 @@ public static class PrizesEndpoints
         {
             var prizes = await service.GetPrizes(status, participantId, q);
 
-            if (prizes.Type == ResultType.NotFound)
-                return Results.NotFound($"Participant with id {participantId} was not found.");
-
-            return Results.Ok(prizes.DTO!.Select(DtoConverters.FromServiceDtoToResponse).ToList());
+            return Results.Ok(prizes.Select(DtoConverters.FromServiceDtoToResponse).ToList());
 
         });
 
@@ -25,12 +22,8 @@ public static class PrizesEndpoints
         {
             var result = await service.GetPrize(id);
 
-            if (result.Type == ResultType.NotFound)
-                return Results.NotFound($"Prize with id {id} was not found.");
 
-            if (result.DTO is null)
-                return Results.InternalServerError("Prize was empty");
-            return Results.Ok(DtoConverters.FromServiceDtoToResponse(result.DTO));
+            return Results.Ok(DtoConverters.FromServiceDtoToResponse(result));
         });
 
         app.MapPost("/api/prizes", async (IPrizeCentralService service, CreatePrizeRequest prize) =>
@@ -58,28 +51,13 @@ public static class PrizesEndpoints
             };
             var result = await service.UpdatePrize(id, updatePrize);
 
-            if (result.Type == ResultType.Conflict)
-                return Results.Conflict("Id in body do not match id in URL");
-
-            if (result.Type == ResultType.NotFound)
-                return Results.NotFound($"Prize with id {id} not found.");
-
-            if (result.DTO is null)
-                return Results.InternalServerError("Prize was empty");
-
-            return Results.Ok(DtoConverters.FromServiceDtoToResponse(result.DTO));
+            return Results.Ok(DtoConverters.FromServiceDtoToResponse(result));
 
         });
 
         app.MapDelete("/api/prizes/{id}", async (IPrizeCentralService service, int id) =>
         {
-            var result = await service.DeletePrize(id);
-
-            if (result.Type == ResultType.NotFound)
-                return Results.NotFound($"Prize with id {id} was not found.");
-
-            if (result.Type == ResultType.Conflict)
-                return Results.Conflict("Prize can be deleted since it's collected.");
+            await service.DeletePrize(id);
 
             return Results.NoContent();
 
@@ -89,32 +67,15 @@ public static class PrizesEndpoints
         {
             var result = await service.AssignPrize(id, assignPrizeRequest.Participant);
 
-            if (result.Type == ResultType.Conflict)
-                return Results.Conflict("Prize not in stock");
 
-            if (result.Type == ResultType.NotFound)
-                return Results.NotFound($"Prize with id {id} not found.");
-
-            if (result.DTO is null)
-                return Results.InternalServerError("Prize was empty");
-
-            return Results.Ok(DtoConverters.FromServiceDtoToResponse(result.DTO));
+            return Results.Ok(DtoConverters.FromServiceDtoToResponse(result));
         });
 
         app.MapPost("/api/prizes/{id}/collect", async (IPrizeCentralService service, int id) =>
         {
             var result = await service.CollectPrize(id);
 
-            if (result.Type == ResultType.Conflict)
-                return Results.Conflict("Prize not assigned");
-
-            if (result.Type == ResultType.NotFound)
-                return Results.NotFound($"Prize with id {id} not found.");
-
-            if (result.DTO is null)
-                return Results.InternalServerError("Prize was empty");
-
-            return Results.Ok(DtoConverters.FromServiceDtoToResponse(result.DTO));
+            return Results.Ok(DtoConverters.FromServiceDtoToResponse(result));
         });
 
         app.MapGet("/api/prizes/statistics", async (IPrizeCentralService service) =>
