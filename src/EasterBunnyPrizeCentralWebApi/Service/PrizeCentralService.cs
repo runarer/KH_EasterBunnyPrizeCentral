@@ -44,20 +44,18 @@ public class PrizeCentralService(IPrizeCentralRepository repository) : IPrizeCen
         return FromModelToDTO(addedPrize);
     }
 
-    public async Task<Result<PrizeDTO>> AssignPrize(int prizeId, int participantId)
+    public async Task<PrizeDTO> AssignPrize(int prizeId, int participantId)
     {
-        // TODO add PrizeNotFound and ParticipantNotFound to status
-
         var prize = await _repository.GetPrize(prizeId);
-        if (prize is null)
-            return new Result<PrizeDTO>(ResultType.NotFound, null);
+        // if (prize is null)
+        //     return new PrizeDTO(ResultType.NotFound, null);
 
         var participant = await _repository.GetParticipant(participantId);
-        if (participant is null)
-            return new Result<PrizeDTO>(ResultType.NotFound, null);
+        // if (participant is null)
+        //     return new PrizeDTO(ResultType.NotFound, null);
 
-        if (prize.Status != PrizeStatus.InStock)
-            return new Result<PrizeDTO>(ResultType.Conflict, null);
+        // if (prize.Status != PrizeStatus.InStock)
+        //     return new PrizeDTO(ResultType.Conflict, null);
 
         prize.Status = PrizeStatus.Assigned;
         prize.ParticipantId = participant.Id;
@@ -65,63 +63,59 @@ public class PrizeCentralService(IPrizeCentralRepository repository) : IPrizeCen
 
         await _repository.Save();
 
-        return new Result<PrizeDTO>(ResultType.Ok, FromModelToDTO(prize));
+        return FromModelToDTO(prize);
 
     }
 
-    public async Task<Result<PrizeDTO>> CollectPrize(int id)
+    public async Task<PrizeDTO> CollectPrize(int id)
     {
         var prize = await _repository.GetPrize(id);
-        if (prize is null)
-            return new Result<PrizeDTO>(ResultType.NotFound, null);
+        // if (prize is null)
+        //     return new PrizeDTO(ResultType.NotFound, null);
 
-        if (prize.Status != PrizeStatus.Assigned)
-            return new Result<PrizeDTO>(ResultType.Conflict, null);
+        // if (prize.Status != PrizeStatus.Assigned)
+        //     return new PrizeDTO(ResultType.Conflict, null);
 
         prize.Status = PrizeStatus.Collected;
         prize.UpdatedAtUtc = DateTime.UtcNow;
 
         await _repository.Save();
 
-        return new Result<PrizeDTO>(ResultType.Ok, FromModelToDTO(prize));
+        return FromModelToDTO(prize);
     }
 
-    public async Task<Result<ParticipantDTO>> DeleteParticipant(int id)
+    public async Task DeleteParticipant(int id)
     {
         var participant = await _repository.GetParticipant(id);
-        if (participant is null)
-            return new Result<ParticipantDTO>(ResultType.NotFound, null);
+        // if (participant is null)
+        //     return new ParticipantDTO(ResultType.NotFound, null);
 
         var prizes = await _repository.GetPrizes(null, id, null);
-        if (prizes.Count > 0)
-            return new Result<ParticipantDTO>(ResultType.Conflict, null);
+        // if (prizes.Count > 0)
+        //     return new ParticipantDTO(ResultType.Conflict, null);
 
         await _repository.DeleteParticipant(id);
-
-        return new Result<ParticipantDTO>(ResultType.Ok, null);
     }
 
-    public async Task<Result<PrizeDTO>> DeletePrize(int id)
+    public async Task DeletePrize(int id)
     {
         var prize = await _repository.GetPrize(id);
-        if (prize is null)
-            return new Result<PrizeDTO>(ResultType.NotFound, null);
+        // if (prize is null)
+        //     return new PrizeDTO(ResultType.NotFound, null);
 
-        if (prize.Status == PrizeStatus.Collected)
-            return new Result<PrizeDTO>(ResultType.Conflict, null);
+        // if (prize.Status == PrizeStatus.Collected)
+        //     return new PrizeDTO(ResultType.Conflict, null);
 
         await _repository.DeletePrize(id);
-
-        return new Result<PrizeDTO>(ResultType.Ok, null);
     }
 
-    public async Task<Result<ParticipantDTO>> GetParticipant(int id)
+    public async Task<ParticipantDTO> GetParticipant(int id)
     {
         var participant = await _repository.GetParticipant(id);
-        if (participant is null)
-            return new Result<ParticipantDTO>(ResultType.NotFound, null);
+        // if (participant is null)
+        //     return new ParticipantDTO(ResultType.NotFound, null);
 
-        return new Result<ParticipantDTO>(ResultType.Ok, FromModelToDTO(participant));
+        return FromModelToDTO(participant);
     }
 
     public async Task<IReadOnlyList<ParticipantDTO>> GetParticipants(string? city = null, string? q = null)
@@ -130,36 +124,36 @@ public class PrizeCentralService(IPrizeCentralRepository repository) : IPrizeCen
         return [.. participants.Select(FromModelToDTO)];
     }
 
-    public async Task<Result<PrizeDTO>> GetPrize(int id)
+    public async Task<PrizeDTO> GetPrize(int id)
     {
         var prize = await _repository.GetPrize(id);
-        if (prize is null)
-            return new Result<PrizeDTO>(ResultType.NotFound, null);
+        // if (prize is null)
+        //     return new PrizeDTO(ResultType.NotFound, null);
 
-        return new Result<PrizeDTO>(ResultType.Ok, FromModelToDTO(prize));
+        return FromModelToDTO(prize);
     }
 
-    public async Task<Result<IReadOnlyList<PrizeDTO>>> GetPrizes(PrizeStatus? status = null, int? participantId = null, string? q = null)
+    public async Task<IReadOnlyList<PrizeDTO>> GetPrizes(PrizeStatus? status = null, int? participantId = null, string? q = null)
     {
         if (participantId is not null)
         {
             var participant = await _repository.GetParticipant(participantId.Value);
-            if (participant is null)
-                return new Result<IReadOnlyList<PrizeDTO>>(ResultType.NotFound, []);
+            // if (participant is null)
+            //     return new Result<IReadOnlyList<PrizeDTO>>(ResultType.NotFound, []);
         }
 
         var prizes = await _repository.GetPrizes(status, participantId, q);
-        return new Result<IReadOnlyList<PrizeDTO>>(ResultType.Ok, [.. prizes.Select(FromModelToDTO)]);
+        return [.. prizes.Select(FromModelToDTO)];
     }
 
-    public async Task<Result<ParticipantDTO>> UpdateParticipant(int id, UpdateParticipantDTO update)
+    public async Task<ParticipantDTO> UpdateParticipant(int id, UpdateParticipantDTO update)
     {
-        if (id != update.Id)
-            return new Result<ParticipantDTO>(ResultType.Conflict, null);
+        // if (id != update.Id)
+        //     return new ParticipantDTO(ResultType.Conflict, null);
 
         var participant = await _repository.GetParticipant(id);
-        if (participant is null)
-            return new Result<ParticipantDTO>(ResultType.NotFound, null);
+        // if (participant is null)
+        //     return new ParticipantDTO(ResultType.NotFound, null);
 
         // Should I check individual if they are different before reassigning?
         // Will this save instructions on the serverside?
@@ -172,17 +166,17 @@ public class PrizeCentralService(IPrizeCentralRepository repository) : IPrizeCen
             await _repository.Save();
         }
 
-        return new Result<ParticipantDTO>(ResultType.Ok, FromModelToDTO(participant));
+        return FromModelToDTO(participant);
     }
 
-    public async Task<Result<PrizeDTO>> UpdatePrize(int id, UpdatePrizeDTO update)
+    public async Task<PrizeDTO> UpdatePrize(int id, UpdatePrizeDTO update)
     {
-        if (id != update.Id)
-            return new Result<PrizeDTO>(ResultType.Conflict, null);
+        // if (id != update.Id)
+        //     return new PrizeDTO(ResultType.Conflict, null);
 
         var prize = await _repository.GetPrize(id);
-        if (prize is null)
-            return new Result<PrizeDTO>(ResultType.NotFound, null);
+        // if (prize is null)
+        //     return new PrizeDTO(ResultType.NotFound, null);
 
         // Should I check individual if they are different before reassigning?
         // Will this save instructions on the serverside?
@@ -194,7 +188,7 @@ public class PrizeCentralService(IPrizeCentralRepository repository) : IPrizeCen
             await _repository.Save();
         }
 
-        return new Result<PrizeDTO>(ResultType.Ok, FromModelToDTO(prize));
+        return FromModelToDTO(prize);
     }
 
     public async Task<StatisticsDTO> GetStatistics()
