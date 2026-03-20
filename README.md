@@ -17,7 +17,7 @@ Siden oppgaven ber om swagger så er det lagt til og tilgjengelig på (http://lo
 
 I katalogen Tests er det unit tester for logikken i service.
 
-Disse kan kjøres med ´dotnet test´ eller helst med vscode sin test funksjonalitet.
+Disse kan kjøres med ´dotnet test´ eller helst med vscode sin testfunksjonalitet.
 
 Det er også en http fil i katalogen med tester som kan kjøres mot apien når den er
-oppe og kjører
+oppe og kjører.
