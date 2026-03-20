@@ -51,10 +51,10 @@ public class DatabaseRepository : IPrizeCentralRepository
         IQueryable<Participant> query = _dbContext.Participants;
 
         if (!string.IsNullOrWhiteSpace(city))
-            query = query.Where(participant => participant.City.Equals(city, StringComparison.OrdinalIgnoreCase));
+            query = query.Where(participant => participant.City.Equals(city));
 
         if (!string.IsNullOrWhiteSpace(q))
-            query = query.Where(participant => participant.FullName.Contains(q, StringComparison.OrdinalIgnoreCase));
+            query = query.Where(participant => participant.FullName.Contains(q));
 
         return await query.ToListAsync();
     }
