@@ -1,12 +1,11 @@
-@HostAddress = http://localhost:5006/api
+@HostAddress = http://localhost:8080/api
 
 ### Add a participant -> validation error
 POST {{HostAddress}}/participants
 Content-Type: application/json
 
 {
-    "FullName" : "Kari Nordmann",
-    "Age" : "12"
+    "age" : -2
 }
 
 ### Add a participant
@@ -15,9 +14,9 @@ POST {{HostAddress}}/participants
 Content-Type: application/json
 
 {
-    "FullName" : "Kari Nordmann",
-    "Age" : "12",
-    "City" : "Trondheim"
+    "FullName" : "Miss Santa",
+    "Age" : "100",
+    "City" : "Coca-Cola Town"
 }
 
 
@@ -28,12 +27,21 @@ POST {{HostAddress}}/participants
 Content-Type: application/json
 
 {
-    "fullName" : "Ola Nordmann",
-    "age" : "14",
-    "city" : "Trondheim"
+    "fullName" : "Santa",
+    "age" : "110",
+    "city" : "Coca-Cola Town"
 }
 
+### Add another participant
+# @name participant_3
+POST {{HostAddress}}/participants
+Content-Type: application/json
 
+{
+    "fullName" : "Miss Pacman",
+    "age" : "45",
+    "city" : "Monster Village"
+}
 
 ### Add a prize
 # @name prize_1
@@ -51,10 +59,9 @@ POST {{HostAddress}}/prizes
 Content-Type: application/json
 
 {
-    "name" : "Påskeegg XL",
-    "value" : "199.00"
+    "name" : "Påskeegg XXL",
+    "value" : "299.00"
 }
-
 
 ### Assign a prize to participant, second time should give 409
 POST {{HostAddress}}/prizes/{{prize_1.response.body.id}}/assign
@@ -103,3 +110,6 @@ DELETE {{HostAddress}}/prizes/{{prize_1.response.body.id}}
 
 ### Delete collected prize -> 204
 DELETE {{HostAddress}}/prizes/{{prize_2.response.body.id}}
+
+### Statistics
+GET {{HostAddress}}/prizes/statistics
