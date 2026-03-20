@@ -11,6 +11,8 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddHttpLogging();
 builder.Services.AddOpenApi();
+builder.Services.AddEndpointsApiExplorer(); //For swagger
+builder.Services.AddSwaggerGen(); // For swagger
 
 
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
@@ -37,6 +39,8 @@ var app = builder.Build();
 // {
 app.MapOpenApi();
 app.MapScalarApiReference();
+app.UseSwagger(); // For swagger
+app.UseSwaggerUI(); // For Swagger
 // }
 
 app.UseExceptionHandler();
