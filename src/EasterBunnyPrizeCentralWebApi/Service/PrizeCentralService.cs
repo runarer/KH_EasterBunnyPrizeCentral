@@ -175,6 +175,9 @@ public class PrizeCentralService(IPrizeCentralRepository repository) : IPrizeCen
     {
         var prizes = await _repository.GetPrizes();
 
+        if (prizes.Count < 1)
+            return new StatisticsDTO { };
+
         return prizes.Aggregate(new
         {
             InStock = 0,
