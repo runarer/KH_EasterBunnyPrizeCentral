@@ -12,7 +12,7 @@ public class Prize
 
     public PrizeStatus Status { get; set; }
 
-    public int? ParticipantId { get; set; } // Er det ikke bedre med Participant? her isteden for int?, efcore skal håndtere dette.
+    public int? ParticipantId { get; set; }
 
     public DateTimeOffset CreatedAtUtc { get; set; }
 
